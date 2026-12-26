@@ -1,0 +1,53 @@
+name = "Ghosh2006"
+version = "0.1.0"
+keywords = ["math", "network-science"]
+description = "A Lean 4 formalization of Ghosh, Boyd 2006, Growing Well-connected Graphs"
+defaultTargets = ["Ghosh2006", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of network science.
+[[require]]
+name = "NetworkScience"
+git = "https://github.com/formal-network-science/lean4-netsci"
+rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+
+# The hub of this paper: Connectivity optimization.
+[[require]]
+name = "NetSciConnectivity"
+git = "https://github.com/formal-network-science/lean4-netsci-connectivity"
+rev = "68a41c683a2f301ae9a631a8d2d0eafb0a26a2a5"
+
+# Fiedler (1973), whose results on the algebraic connectivity this paper cites.
+[[require]]
+name = "Fiedler1973"
+git = "https://github.com/formal-network-science/lean4-fiedler1973"
+rev = "ba4c023817ef9b9a8e6021ead89b577588b3189e"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Ghosh2006/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Ghosh2006: general mathematics in Ghosh2006/Basic/, the
+# results the paper cites in Ghosh2006/External/, the definitions of the Challenge in
+# Ghosh2006/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Ghosh2006"
+globs = ["Ghosh2006.+"]
+
+# The paper's Challenge and Solution, the modules Ghosh2006.Challenge and Ghosh2006.Solution of
+# the source directory palomar/ (Comparator: palomar/Ghosh2006/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Ghosh2006.Challenge", "Ghosh2006.Solution"]
