@@ -64,8 +64,9 @@ theorem interlacing [DecidableEq n] (hA : A.IsHermitian) (hρ : 0 ≤ ρ) :
 
 /-- **Bunch, Nielsen and Sorensen (1978), Theorem 1, p. 32**, the strict inequalities (`bunch1978:1:strict`): an
 eigenvalue `μ` of `A` that has an eigenvector, and none orthogonal to `z`, is not an eigenvalue of `A + ρ z zᵀ`,
-for `ρ ≠ 0`. For a diagonal matrix `A` with distinct entries and a vector `z` without an entry `0`, this holds
-for every eigenvalue, so that the interlacing is strict. -/
+for `ρ ≠ 0`. The source states the strict inequalities for a diagonal matrix `A` with distinct entries and a vector `z`
+without an entry `0`. This is the fact about one eigenvalue from which they follow; the paper needs it for each
+eigenvalue on its own, since the first entry of its vector `u` is `0`. -/
 theorem update_mulVec_ne (hA : A.IsHermitian) (hρ : ρ ≠ 0) {μ : ℝ} {q : n → ℝ} (hq : q ≠ 0)
     (hAq : A *ᵥ q = μ • q) (h : ∀ w, w ≠ 0 → A *ᵥ w = μ • w → z ⬝ᵥ w ≠ 0) {w : n → ℝ} (hw : w ≠ 0) :
     (A + ρ • vecMulVec z z) *ᵥ w ≠ μ • w := by

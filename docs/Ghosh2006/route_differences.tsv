@@ -10,12 +10,14 @@ III:multiplicity	+intro:connected	the hypothesis lambda_2 > 0 is stated as conne
 III:multiplicity	+horn1985:4.2	the paper leaves the proof to the source; used for lambda_2 < n when the graph is not complete, so that some r edges exist
 III:multiplicity	+eq:13:objective	as for horn1985:4.2, on the complement of the graph
 *	+intro:connected	lambda_2 = 0 when the graph is not connected, and lambda_2 > 0 when it is; the paper uses it without citing it
+III.B.1:basis	+III.B.1:kernel	the vectors v^q are eigenvectors for 0 because they are constant on the components; the paper states it without a reason
 III.B.1:edge	+III.B.1:kernel	a vector constant on the connected graph with all the candidate edges is a multiple of 1: the step that repairs the argument of the paper, which considers all pairs of nodes
 *	+III:unique	u_2 = v_i - v_j up to the sign: q_2 and the Fiedler vector v agree up to the sign
 *	+bunch1978:1:strict	the strict inequalities of the interlacing are the second part of the theorem cited
-III.B.2:test	-III.B.2:interlacing	the inequality lambda_2 <= d_2 comes from the theorem cited for the interlacing (bunch1978:1), which also covers a matrix with two rows
+eq:11	+bunch1978:1	by the interlacing d_2 > lambda_1 = 0, so that d_2, ..., d_n are not the eigenvalue 0 of L
 eq:9:sharper	+III.B.2:test	the paper takes d_2 strictly between lambda_2 and lambda_3, as the root of (11) there; since d_2 = lambda_3 can occur, the relation is used at every d < d_2, where the sum of (11) is at least 1
 eq:9:sharper	+III:supergradient	the case u_2 = 0, where d_2 = lambda_2 is not a root of (11)
+eq:13	+horn1985:4.2	the optimal value of (13) is the minimum of Section II, which the paper uses without citing it
 eq:14	-eq:5	"exactly as before": the argument of (5) for the constraint c^T x <= k, from the same lemmas
 eq:14	-eq:6	"exactly as before": the argument of (6) for the constraint c^T x <= k, from the same lemmas
 eq:14	+II:psd	as in (6)

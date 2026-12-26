@@ -17,7 +17,9 @@ The paper states its claims in its text, without numbered theorems. They are her
 Mathlib's vocabulary. `L` is the Laplacian matrix of a graph on `n` nodes, with eigenvalues
 `0 = λ₁ ≤ λ₂ ≤ … ≤ λ_n`; `λ₂` is the algebraic connectivity; `v` is a Fiedler vector, a unit eigenvector for
 `λ₂` orthogonal to the vector `1` of all ones; and `a` is the edge vector of an edge `(i, j)`, so that
-`(aᵀv)² = (v_i - v_j)²`.
+`(aᵀv)² = (v_i - v_j)²`. The paper calls `v` a unit eigenvector for `λ₂`, which is orthogonal to `1` whenever
+`λ₂ > 0`. For a graph that is not connected, `λ₂ = 0`, and the vector `1` and its multiples must be excluded, as in
+Section III.B.1 of the paper; being orthogonal to `1` does so, and the supergradient of Section III needs it.
 
 Some claims do not hold as printed. Each is here in the closest correct form, after a theorem that refutes the
 printed one: the inequality of the supergradient "for any symmetric matrix `Y`", the claim that one edge cannot
@@ -110,7 +112,9 @@ noncomputable def relaxedValue (G : SimpleGraph V) (C : Finset (Sym2 V)) (k : �
   sSup ((fun x => lam (weightedLaplacian G C x) 2) '' relaxedFeasible C k)
 
 /-- One step of the greedy heuristic, for the current graph `G` and the remaining candidates `R`: the
-edge `e ∈ R` has the largest `(v_i - v_j)²` for some Fiedler vector `v` of `G`. -/
+edge `e ∈ R` has the largest `(v_i - v_j)²` for some Fiedler vector `v` of `G`. If `G` is not connected,
+the paper takes for `v` a unit eigenvector for `0` that is not a multiple of `1`; the choices are the
+same, since adding a multiple of `1` to `v` does not change the differences `v_i - v_j`. -/
 def IsGreedyChoice (G : SimpleGraph V) (R : Finset (Sym2 V)) (e : Sym2 V) : Prop :=
   e ∈ R ∧ ∃ v, IsFiedlerVector (laplacian G) v ∧ ∀ e' ∈ R, stretch v e' ≤ stretch v e
 
@@ -279,9 +283,11 @@ theorem semidefinite_program [Nontrivial V] (G : SimpleGraph V) (C : Finset (Sym
 
 /-- **Section II** (`II:boolean`): a solution of (5) that is Boolean is a solution of (3). -/
 theorem boolean_solution (G : SimpleGraph V) {C : Finset (Sym2 V)} {k : ℝ} {x : C → ℝ}
-    (hx : x ∈ booleanFeasible C k)
-    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x) :
-    IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x := by
+    (hx : x ∈ relaxedFeasible C k)
+    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x)
+    (hbool : ∀ l, x l = 0 ∨ x l = 1) :
+    x ∈ booleanFeasible C k ∧
+      IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x := by
   sorry
 
 /-- **Section II** (`II:not-boolean`): in general the solutions of (5) are not Boolean. -/
@@ -310,7 +316,8 @@ theorem supergradient_fails :
 /-- **Section III** (`III:supergradient`): `v vᵀ` is a supergradient of `λ₂` at `L`:
 `λ₂(L + Y) ≤ λ₂(L) + Tr(Y v vᵀ)` for every symmetric `Y` with `Y 1 = 0` for which the right-hand side is
 nonnegative, in particular when `L + Y` is positive semidefinite. Here `L` is any positive semidefinite matrix
-with `L 1 = 0`, such as `L(x)` for `x ≥ 0`. -/
+with `L 1 = 0`, such as `L(x)` for `x ≥ 0`. For `λ₂(L) = 0`, the inequality needs `v` orthogonal to `1`: for two
+nodes without an edge, `Y = a aᵀ` and `v = (1, 0)`, it says `2 ≤ 1`. -/
 theorem supergradient {L Y : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) {v : V → ℝ}
     (hv : IsFiedlerVector L v) (hY : Y.IsHermitian) (hY1 : Y *ᵥ 1 = 0)
     (h : 0 ≤ lam L 2 + trace (Y * vecMulVec v v)) :
@@ -441,9 +448,24 @@ theorem weak_upper_bound (G : SimpleGraph V) {v : V → ℝ} (hv : IsFiedlerVect
   sorry
 
 /-- **Section III.B.2** (`III.B.2:increasing`): the bounds (8) and (9) increase with `(v_i - v_j)²`, whose values are
-in `[0, 2]`, so that the choice of the heuristic maximizes both. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
+in `[0, 2]`. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
 theorem bounds_strictMono {δ c s t : ℝ} (hδ : 0 < δ) (hc : 0 < c) (hs : 0 ≤ s) (hst : s < t) (ht : t ≤ 2) :
     s / (6 / δ + 3 / 2) < t / (6 / δ + 3 / 2) ∧ s / (1 + (2 - s) / c) < t / (1 + (2 - t) / c) := by
+  sorry
+
+/-- **Section III.B.2** (`III.B.2:maximizes`): if `λ₂` is isolated, the edge `e` that the heuristic chooses maximizes
+both the lower bound (8) and the upper bound (9) over the remaining candidate edges. -/
+theorem greedy_maximizes_bounds {G : SimpleGraph V} (h : Isolated (laplacian G)) {R : Finset (Sym2 V)}
+    (hR : IsCandidateSet G R) {e : Sym2 V} (he : IsGreedyChoice G R e) {v : V → ℝ}
+    (hv : IsFiedlerVector (laplacian G) v) {e' : Sym2 V} (he' : e' ∈ R) :
+    algebraicConnectivity G + stretch v e' /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ≤
+      algebraicConnectivity G + stretch v e /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ∧
+    algebraicConnectivity G + stretch v e' /
+        (1 + (2 - stretch v e') / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) ≤
+      algebraicConnectivity G + stretch v e /
+        (1 + (2 - stretch v e) / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) := by
   sorry
 
 /-- **Section III.B.2** (`III.B.2:interlacing:fails`): the strict interlacing `λ_i < d_i < λ_{i+1}` can fail for

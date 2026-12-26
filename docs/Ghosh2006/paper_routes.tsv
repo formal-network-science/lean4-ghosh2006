@@ -4,7 +4,11 @@
 # and the content of the claim (`intro` is the introduction before Section I.A). A claim that the paper derives, in its
 # text, from another claim or from a cited work has proved = 1 and names it; the others, asserted or left to the
 # reader, have proved = 0. `III.B.2:test` is the step "then d <= d_2" of Section III.B.2, and `eq:9:sharper` the first
-# line of the last display of that section. `III:run` is implicit in the statement of the heuristic.
+# line of the last display of that section. `III:run` is implicit in the statement of the heuristic. For (11) the
+# paper cites Golub (1973) and Bunch, Nielsen and Sorensen (1978), Section 3, p. 33, which states the same equation; the
+# first is the one that the formalization proves. "By eigenvalue interlacing" (Section III.B.2) names no source:
+# bunch1978:1 is the source of the paper for it, cited just before. The introduction asserts the mixing rate without a
+# citation; sun2006:1.1 is the source of the bound.
 eq:1	claim	0
 intro:one	claim	0
 intro:psd	claim	0
@@ -36,21 +40,22 @@ III:run	claim	0
 III:not-isolated	claim	0
 III:multiplicity	claim	1	bunch1978:1
 III.B.1:kernel	claim	0
-III.B.1:basis	claim	0
+III.B.1:basis	claim	1	intro:components
 III.B.1:edge	claim	1	III.B.1:basis
 III.B.1:last	claim	1	III.B.1:edge,intro:components
 eq:8	claim	1	III.B.2:test,eq:12
 eq:9	claim	1	eq:9:sharper
 eq:10	claim	1	III:supergradient
 III.B.2:interlacing	claim	1	bunch1978:1
-eq:11	claim	1	bunch1978:1,golub1973:5
+eq:11	claim	1	golub1973:5
 III.B.2:test	claim	1	eq:11,III.B.2:interlacing
 eq:12	claim	0
 III.B.2:increasing	claim	0
+III.B.2:maximizes	claim	1	III.B.2:increasing
 eq:9:sharper	claim	1	eq:11,III.B.2:interlacing
 III.C:sides	claim	0
 eq:13:objective	claim	0
-eq:13	claim	1	eq:13:objective,horn1985:4.2
+eq:13	claim	1	eq:13:objective
 eq:13:trivial	claim	0
 eq:14	claim	1	eq:5,eq:6
 V:substitution	claim	0

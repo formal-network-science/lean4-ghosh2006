@@ -15,8 +15,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-! ### The eigenvectors for the eigenvalue `0` -/
 
 /-- **Section III.B.1** (`III.B.1:kernel`): the eigenvectors for the eigenvalue `0` are the vectors that are
-constant on the connected components, and those that are not multiples of `1` have different values at some two
-nodes, of different components. -/
+constant on the connected components. -/
 theorem laplacian_mulVec_eq_zero_iff (G : SimpleGraph V) (v : V → ℝ) :
     laplacian G *ᵥ v = 0 ↔ ∀ i j, G.Reachable i j → v i = v j := by
   classical
@@ -30,7 +29,7 @@ noncomputable def componentVector (G : SimpleGraph V) (c : G.ConnectedComponent)
 
 open Classical in
 /-- **Section III.B.1** (`III.B.1:basis`): the vectors `v^1, …, v^r` are orthonormal eigenvectors for the eigenvalue
-`0`, and every eigenvector for `0` is a linear combination of them. -/
+`0`, and every eigenvector for `0` is a linear combination of them, since the multiplicity of `0` is their number. -/
 theorem componentVector_spec (G : SimpleGraph V) :
     (∀ c, laplacian G *ᵥ componentVector G c = 0) ∧
     (∀ c d, componentVector G c ⬝ᵥ componentVector G d = if c = d then 1 else 0) ∧
@@ -40,11 +39,13 @@ theorem componentVector_spec (G : SimpleGraph V) :
   have hcard (c : G.ConnectedComponent) : (0 : ℝ) < Nat.card c.supp := by
     have : Nonempty c.supp := c.nonempty_supp.to_subtype
     exact_mod_cast Nat.card_pos
-  refine ⟨fun c => ?_, fun c d => ?_, fun v hv => ?_⟩
-  · rw [laplacian_mulVec_eq_zero_iff]
+  have hker (c : G.ConnectedComponent) : laplacian G *ᵥ componentVector G c = 0 := by
+    rw [laplacian_mulVec_eq_zero_iff]
     intro i j hij
     rw [componentVector, componentVector, ConnectedComponent.sound hij]
-  · simp only [dotProduct, componentVector]
+  have horth (c d : G.ConnectedComponent) :
+      componentVector G c ⬝ᵥ componentVector G d = if c = d then 1 else 0 := by
+    simp only [dotProduct, componentVector]
     split_ifs with h
     · subst h
       have h1 (i : V) : (if G.connectedComponentMk i = c then 1 / √(Nat.card c.supp : ℝ) else 0) *
@@ -63,14 +64,23 @@ theorem componentVector_spec (G : SimpleGraph V) :
       by_cases h1 : G.connectedComponentMk i = c
       · rw [ite_eq_right (fun h2 => h (h1.symm.trans h2)), mul_zero]
       · rw [ite_eq_right h1, zero_mul]
-  · rw [laplacian_mulVec_eq_zero_iff] at hv
-    refine ⟨fun c => v c.nonempty_supp.some * √(Nat.card c.supp), fun i => ?_⟩
-    rw [finsum_eq_single _ (G.connectedComponentMk i) fun c hc => by
-      rw [componentVector, ite_eq_right hc.symm, mul_zero]]
-    have h1 := (hcard (G.connectedComponentMk i))
-    rw [componentVector, ite_eq_left rfl, mul_assoc, mul_one_div, div_self (Real.sqrt_pos.2 h1).ne', mul_one]
-    refine hv _ _ (ConnectedComponent.exact ?_)
-    exact ((G.connectedComponentMk i).nonempty_supp.some_mem).symm
+  refine ⟨hker, horth, fun v hv => ?_⟩
+  -- `r` orthonormal vectors in the eigenspace of `0`, whose dimension is `r`
+  have hli : LinearIndependent ℝ (componentVector G) := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg c
+    have h := congrArg (· ⬝ᵥ componentVector G c) hg
+    simpa [sum_dotProduct, smul_dotProduct, horth] using h
+  have hspan : Submodule.span ℝ (Set.range (componentVector G)) =
+      Module.End.eigenspace (toLin' (laplacian G)) 0 := by
+    refine Submodule.eq_of_le_of_finrank_eq (Submodule.span_le.2 ?_) ?_
+    · rintro _ ⟨c, rfl⟩
+      exact mem_eigenspace_iff.2 (by rw [hker, zero_smul])
+    · rw [finrank_span_eq_card hli, ← Nat.card_eq_fintype_card, ← eigenMultiplicity_zero, eigenMultiplicity]
+  have hmem : v ∈ Submodule.span ℝ (Set.range (componentVector G)) := by
+    rw [hspan, mem_eigenspace_iff, hv, zero_smul]
+  obtain ⟨w, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hmem
+  exact ⟨w, fun i => by rw [finsum_eq_sum_of_fintype, Finset.sum_apply]; rfl⟩
 
 /-! ### The edge that the heuristic chooses -/
 
@@ -139,7 +149,7 @@ theorem card_connectedComponent_addEdges_singleton {G : SimpleGraph V} {i j : V}
 
 /-- The edges of a run of the heuristic are candidates, and as long as the graph is not connected each of them
 lowers the number of components by one. -/
-theorem greedyRun_spec [Nontrivial V] {G : SimpleGraph V} {C E : Finset (Sym2 V)}
+theorem greedyRun_spec {G : SimpleGraph V} {C E : Finset (Sym2 V)}
     (hC : (addEdges G C).Connected) (hE : GreedyRun G C E) :
     E ⊆ C ∧ (Nat.card (addEdges G E).ConnectedComponent + E.card = Nat.card G.ConnectedComponent ∨
       (addEdges G E).Connected ∧ Nat.card G.ConnectedComponent ≤ E.card + 1) := by

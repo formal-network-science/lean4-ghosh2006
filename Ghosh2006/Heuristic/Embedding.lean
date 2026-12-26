@@ -23,7 +23,10 @@ theorem exists_neg_pos {v : V → ℝ} (hv0 : v ≠ 0) (hv1 : v ⬝ᵥ 1 = 0) : 
     exact hv0 (funext fun i => (sum_eq_zero_iff_of_nonpos fun i _ => h i).1 hsum i (mem_univ i))
 
 /-- **Section III.C** (`III.C:sides`): a pair of nodes with the largest `(v_i - v_j)²` of all pairs has one node in
-each of the parts `N₁ = {i | v_i < 0}` and `N₂ = {i | v_i ≥ 0}` of spectral partitioning. -/
+each of the parts `N₁ = {i | v_i < 0}` and `N₂ = {i | v_i ≥ 0}` of spectral partitioning. This is the precise form of
+the paper's remark that the heuristic joins nodes that belong most strongly to different parts. It holds for the
+largest value over all pairs of nodes; the largest over the candidate edges can be at two nodes of one part. The same
+is true of Section III.D, where the heuristic joins the nodes that are farthest from each other in the embedding. -/
 theorem partition_sides {M : Matrix V V ℝ} {v : V → ℝ} (hv : IsFiedlerVector M v) {i j : V}
     (hmax : ∀ a b, stretch v s(a, b) ≤ stretch v s(i, j)) :
     (v i < 0 ∧ 0 ≤ v j) ∨ (v j < 0 ∧ 0 ≤ v i) := by

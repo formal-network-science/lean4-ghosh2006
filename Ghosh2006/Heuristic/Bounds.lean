@@ -58,7 +58,7 @@ theorem le_epsilon {δ t : ℝ} (hδ : 0 < δ) (ht : 0 ≤ t) : t / (6 / δ + 3 
   linarith
 
 /-- **Section III.B.2** (`III.B.2:increasing`): the bounds (8) and (9) increase with `(v_i - v_j)²`, whose values are
-in `[0, 2]`, so that the choice of the heuristic maximizes both. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
+in `[0, 2]`. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
 theorem bounds_strictMono {δ c s t : ℝ} (hδ : 0 < δ) (hc : 0 < c) (hs : 0 ≤ s) (hst : s < t) (ht : t ≤ 2) :
     s / (6 / δ + 3 / 2) < t / (6 / δ + 3 / 2) ∧ s / (1 + (2 - s) / c) < t / (1 + (2 - t) / c) := by
   constructor
@@ -126,40 +126,50 @@ theorem sq_sub_le_two (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
     sum_nonneg fun m _ => by split_ifs <;> positivity
   linarith
 
-/-- **Equation (8)** for a positive semidefinite matrix `L` with `L 1 = 0` and at least three rows, with the number
-`ε` of the paper (`eq:8:epsilon`): `λ₂(L + a aᵀ) ≥ λ₂ + ε`. By (12), the sum of the secular equation at `λ₂ + ε` is
-at least `1`, so `λ₂ + ε ≤ d₂`. -/
-theorem lam_two_add_epsilon_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
-    (hn : 3 ≤ Fintype.card V) (hv : IsFiedlerVector L v) {i j : V} (hij : i ≠ j) :
-    lam L 2 + epsilon (lam L 3 - lam L 2) ((v i - v j) ^ 2) ≤ lam (L + edgeMatrix s(i, j)) 2 := by
+/-- The step from the secular equation to a lower bound: `λ₂ + ε ≤ λ₂(L + a aᵀ)` if `0 < ε < δ = λ₃ - λ₂` and
+`u₂² / ε ≥ 1 + (u₃² + … + u_n²) / (δ - ε)`, where `u₃² + … + u_n² = 2 - u₂²`. The sum of the secular equation at
+`d = λ₂ + ε` is then at least `1`. -/
+theorem lam_two_add_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
+    (hn : 3 ≤ Fintype.card V) (hv : IsFiedlerVector L v) {i j : V} (hij : i ≠ j) {ε : ℝ} (hε0 : 0 < ε)
+    (hεδ : ε < lam L 3 - lam L 2)
+    (hε : 1 + (2 - (v i - v j) ^ 2) / (lam L 3 - lam L 2 - ε) ≤ (v i - v j) ^ 2 / ε) :
+    lam L 2 + ε ≤ lam (L + edgeMatrix s(i, j)) 2 := by
   obtain ⟨q, hq⟩ := exists_isEigenbasis hL.isHermitian
-  rcases (sq_nonneg (v i - v j)).eq_or_lt with h0 | h0
-  · rw [← h0, epsilon, zero_div, add_zero, edgeMatrix_mk]
-    exact lam_le_lam_add_vecMulVec hL.isHermitian _ one_le_two (by omega)
-  have hδ : 0 < lam L 3 - lam L 2 := sub_pos.2 (h.2 hn)
-  obtain ⟨hε0, hεδ, hε⟩ := epsilon_spec hδ h0 (sq_sub_le_two hL hL1 h hv hij)
-  set ε := epsilon (lam L 3 - lam L 2) ((v i - v j) ^ 2)
+  have h0 : 0 < (v i - v j) ^ 2 := by
+    refine (sq_nonneg _).lt_of_ne fun h1 => ?_
+    rw [← h1, zero_div] at hε
+    have : 0 < (2 - (0 : ℝ)) / (lam L 3 - lam L 2 - ε) := div_pos (by norm_num) (by linarith)
+    linarith
   have hu : q ⟨1, by omega⟩ ⬝ᵥ edgeVector i j ≠ 0 := fun h1 => by
     rw [← hq.second_sq hL hL1 h hv i j (m := ⟨1, by omega⟩) rfl, h1] at h0
     simp at h0
-  refine (one_le_secularSum_iff hL hL1 h hq i j (by omega) hu (by linarith) fun _ => by linarith).1 ?_
+  refine (one_le_secularSum_iff hL hL1 h hq i j hn hu (by linarith) (by linarith)).1 ?_
   rw [secularSum_split hq hL hL1 h hv, add_sub_cancel_left]
   have h2 : ∑ m : Fin (Fintype.card V), (if 2 ≤ (m : ℕ) then
       (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - (lam L 2 + ε)) else 0) ≤
-      2 / (lam L 3 - lam L 2 - ε) := by
-    have h3 : ∑ m : Fin (Fintype.card V), (if 2 ≤ (m : ℕ) then
-        (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - (lam L 2 + ε)) else 0) ≤
-        (∑ m : Fin (Fintype.card V), (if 2 ≤ (m : ℕ) then (q m ⬝ᵥ edgeVector i j) ^ 2 else 0)) /
-          (lam L 3 - lam L 2 - ε) := by
-      rw [sum_div]
-      refine sum_le_sum fun m _ => ?_
-      split_ifs with hm
-      · have := lam_mono hL.isHermitian (j := 3) (k := m + 1) (by omega) (by omega) (by omega)
-        exact div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (by linarith)
-      · simp
-    refine h3.trans (div_le_div_of_nonneg_right ?_ (by linarith))
-    rw [sum_sq_tail hq hL hL1 h hv hij]
-    linarith
+      (2 - (v i - v j) ^ 2) / (lam L 3 - lam L 2 - ε) := by
+    rw [← sum_sq_tail hq hL hL1 h hv hij, sum_div]
+    refine sum_le_sum fun m _ => ?_
+    split_ifs with hm
+    · have := lam_mono hL.isHermitian (j := 3) (k := m + 1) (by omega) (by omega) (by omega)
+      exact div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (by linarith)
+    · simp
+  linarith
+
+/-- **Equation (8)** for a positive semidefinite matrix `L` with `L 1 = 0` and at least three rows, with the number
+`ε` of the paper (`eq:8:epsilon`): `λ₂(L + a aᵀ) ≥ λ₂ + ε`. By (12), and since `u₃² + … + u_n² ≤ 2`, the sum of the
+secular equation at `λ₂ + ε` is at least `1`, so `λ₂ + ε ≤ d₂`. The case `u₂ = 0`, where `ε = 0`, is `λ₂ ≤ d₂`. -/
+theorem lam_two_add_epsilon_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
+    (hn : 3 ≤ Fintype.card V) (hv : IsFiedlerVector L v) {i j : V} (hij : i ≠ j) :
+    lam L 2 + epsilon (lam L 3 - lam L 2) ((v i - v j) ^ 2) ≤ lam (L + edgeMatrix s(i, j)) 2 := by
+  rcases (sq_nonneg (v i - v j)).eq_or_lt with h0 | h0
+  · rw [← h0, epsilon, zero_div, add_zero]
+    exact (interlacing hL.isHermitian i j one_le_two hn).1.1
+  have hδ : 0 < lam L 3 - lam L 2 := sub_pos.2 (h.2 hn)
+  obtain ⟨hε0, hεδ, hε⟩ := epsilon_spec hδ h0 (sq_sub_le_two hL hL1 h hv hij)
+  refine lam_two_add_le hL hL1 h hn hv hij hε0 hεδ (le_trans ?_ hε)
+  have : 0 < lam L 3 - lam L 2 - epsilon (lam L 3 - lam L 2) ((v i - v j) ^ 2) := sub_pos.2 hεδ
+  gcongr
   linarith
 
 /-- The upper bound of the paper from the secular equation (`eq:9:sharper`), before the last estimate, for a
@@ -172,19 +182,18 @@ Departure from the paper: the paper uses this relation at `d = d₂`, where it i
 `λ₂` and `λ₃`. Since `d₂ = λ₃` can occur, it is used here for every `d < d₂`. For `u₂ = 0`, when `d₂ = λ₂`, the bound
 is that of the supergradient. -/
 theorem lam_two_add_edgeMatrix_le_sum (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
-    (hq : IsEigenbasis L q) (hv : IsFiedlerVector L v) (i j : V) :
+    (hn3 : 3 ≤ Fintype.card V) (hq : IsEigenbasis L q) (hv : IsFiedlerVector L v) (i j : V) :
     lam (L + edgeMatrix s(i, j)) 2 ≤ lam L 2 + (v i - v j) ^ 2 /
       (1 + ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
         (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - lam L 2) else 0) := by
-  have := nontrivial_of_unit_orthogonal hv.unit hv.orthogonal
-  have hn : 1 < Fintype.card V := Fintype.one_lt_card
+  have hn : 1 < Fintype.card V := by omega
   set S := ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
         (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - lam L 2) else 0
   have hgt (m : Fin (Fintype.card V)) (hm : 2 ≤ (m : ℕ)) : lam L 3 ≤ lam L (m + 1) :=
     lam_mono hL.isHermitian (by omega) (by omega) (by omega)
   have hS : 0 ≤ S := sum_nonneg fun m _ => by
     split_ifs with hm
-    · exact div_nonneg (sq_nonneg _) (sub_nonneg.2 ((h.2 (by omega)).le.trans (hgt m hm)))
+    · exact div_nonneg (sq_nonneg _) (sub_nonneg.2 ((h.2 hn3).le.trans (hgt m hm)))
     · exact le_rfl
   by_cases hu : q ⟨1, hn⟩ ⬝ᵥ edgeVector i j = 0
   · have h0 : stretch v s(i, j) = 0 := by
@@ -196,16 +205,14 @@ theorem lam_two_add_edgeMatrix_le_sum (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (
   refine le_of_forall_lt_imp_le_of_dense fun d hd => ?_
   rcases le_or_gt d (lam L 2) with hd2 | hd2
   · exact hd2.trans (le_add_of_nonneg_right (by positivity))
-  have hd3 (h3 : 3 ≤ Fintype.card V) : d < lam L 3 :=
-    hd.trans_le (interlacing hL i j one_le_two h3).1.2
-  have h1 := (one_le_secularSum_iff hL hL1 h hq i j hn hu hd2 hd3).2 hd.le
+  have hd3 : d < lam L 3 := hd.trans_le (interlacing hL.isHermitian i j one_le_two hn3).1.2
+  have h1 := (one_le_secularSum_iff hL hL1 h hq i j hn3 hu hd2 hd3).2 hd.le
   rw [secularSum_split hq hL hL1 h hv] at h1
   have h2 : S ≤ ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
         (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - d) else 0 := by
     refine sum_le_sum fun m _ => ?_
     split_ifs with hm
     · have h3 := hgt m hm
-      have h4 := hd3 (by omega)
       exact div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (by linarith)
     · exact le_rfl
   have h3 : 1 + S ≤ (v i - v j) ^ 2 / (d - lam L 2) := by linarith
@@ -219,7 +226,7 @@ theorem lam_two_add_edgeMatrix_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : 
     lam (L + edgeMatrix s(i, j)) 2 ≤ lam L 2 + (v i - v j) ^ 2 /
       (1 + (2 - (v i - v j) ^ 2) / (lam L (Fintype.card V) - lam L 2)) := by
   obtain ⟨q, hq⟩ := exists_isEigenbasis hL.isHermitian
-  refine (lam_two_add_edgeMatrix_le_sum hL hL1 h hq hv i j).trans (add_le_add_right ?_ _)
+  refine (lam_two_add_edgeMatrix_le_sum hL hL1 h hn hq hv i j).trans (add_le_add_right ?_ _)
   have h23 := h.2 hn
   have h3n := lam_mono hL.isHermitian (j := 3) (k := Fintype.card V) (by omega) hn le_rfl
   have ht := sq_sub_le_two hL hL1 h hv hij
@@ -254,7 +261,8 @@ theorem Isolated.connected {G : SimpleGraph V} (h : Isolated (laplacian G)) : G.
     (h.lam_two_pos (posSemidef_laplacian G) (laplacian_mulVec_one G))
 
 /-- **Equation (8)** (`eq:8`): the lower bound on `λ₂(L + a aᵀ)`, for a connected graph whose `λ₂` is
-isolated and a new edge between `i` and `j`. -/
+isolated and a new edge between `i` and `j`. The paper gives the proof for distinct eigenvalues, and adds that the
+bound holds when eigenvalues other than `λ₂` are repeated; the proof here covers both. -/
 theorem lower_bound {G : SimpleGraph V} (h : Isolated (laplacian G)) {v : V → ℝ}
     (hv : IsFiedlerVector (laplacian G) v) {i j : V} (hij : i ≠ j) (hadj : ¬ G.Adj i j) :
     algebraicConnectivity G + (v i - v j) ^ 2 /
@@ -275,7 +283,7 @@ theorem upper_bound {G : SimpleGraph V} (h : Isolated (laplacian G)) {v : V → 
     (three_le_card h.connected hij hadj) hv hij
 
 /-- **Equation (10)** (`eq:10`): the weaker upper bound `λ₂(L + a aᵀ) ≤ λ₂(L) + (v_i - v_j)²`, since `v vᵀ` is a
-supergradient of `λ₂` at `L`. -/
+supergradient of `λ₂` at `L`. The paper prints `vᵀ(L + a aᵀ)v` in place of `vᵀ(a aᵀ)v` in the first line. -/
 theorem weak_upper_bound (G : SimpleGraph V) {v : V → ℝ} (hv : IsFiedlerVector (laplacian G) v)
     {i j : V} (hij : i ≠ j) (hadj : ¬ G.Adj i j) :
     algebraicConnectivity (addEdges G {s(i, j)}) ≤ algebraicConnectivity G + (v i - v j) ^ 2 := by
@@ -284,5 +292,67 @@ theorem weak_upper_bound (G : SimpleGraph V) {v : V → ℝ} (hv : IsFiedlerVect
       rw [trace_edgeMatrix_mul]
       exact add_nonneg (lam_two_nonneg (posSemidef_laplacian G)) (stretch_nonneg v _))
   rwa [trace_edgeMatrix_mul, stretch_mk, ← laplacian_addEdges_singleton hij hadj] at h
+
+/-- **Section III.B.2** (`III.B.2:maximizes`): if `λ₂` is isolated, the edge `e` that the heuristic chooses maximizes
+both the lower bound (8) and the upper bound (9) over the remaining candidate edges. -/
+theorem greedy_maximizes_bounds {G : SimpleGraph V} (h : Isolated (laplacian G)) {R : Finset (Sym2 V)}
+    (hR : IsCandidateSet G R) {e : Sym2 V} (he : IsGreedyChoice G R e) {v : V → ℝ}
+    (hv : IsFiedlerVector (laplacian G) v) {e' : Sym2 V} (he' : e' ∈ R) :
+    algebraicConnectivity G + stretch v e' /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ≤
+      algebraicConnectivity G + stretch v e /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ∧
+    algebraicConnectivity G + stretch v e' /
+        (1 + (2 - stretch v e') / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) ≤
+      algebraicConnectivity G + stretch v e /
+        (1 + (2 - stretch v e) / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) := by
+  obtain ⟨heR, w, hw, hmax⟩ := he
+  have hwv (l : Sym2 V) : stretch w l = stretch v l := by
+    induction l with | _ i j =>
+    rcases fiedlerVector_unique (isHermitian_laplacian G) h hv hw with rfl | rfl
+    · rfl
+    · simp only [stretch_mk, Pi.neg_apply]; ring
+  have hle := hmax e' he'
+  rw [hwv, hwv] at hle
+  rcases hle.eq_or_lt with h1 | h1
+  · rw [h1]; exact ⟨le_rfl, le_rfl⟩
+  induction e with | _ i j =>
+  have hij : i ≠ j := by simpa using (hR _ heR).1
+  have hn := three_le_card h.connected hij (by simpa using (hR _ heR).2)
+  have hδ : 0 < lam (laplacian G) 3 - lam (laplacian G) 2 := sub_pos.2 (h.2 hn)
+  have h3 := lam_mono (isHermitian_laplacian G) (j := 3) (k := Fintype.card V) (by omega) hn le_rfl
+  have h2 := bounds_strictMono hδ (c := lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2) (by linarith)
+    (stretch_nonneg v e') h1
+    (sq_sub_le_two (posSemidef_laplacian G) (laplacian_mulVec_one G) h hv hij)
+  exact ⟨by linarith [h2.1], by linarith [h2.2]⟩
+
+/-! ### A simpler and larger lower bound -/
+
+/-- A lower bound that is larger than (8), from the same secular equation (`eq:8:sharper`):
+`λ₂(L + a aᵀ) ≥ λ₂ + (v_i - v_j)² / (1 + 2 / (λ₃ - λ₂))`. It is not in the paper: where the paper bounds
+`u₃² + … + u_n²` by `2`, this uses its value `2 - u₂²`, with `ε = u₂² δ / (δ + 2)`. -/
+theorem lower_bound_sharper {G : SimpleGraph V} (h : Isolated (laplacian G)) {v : V → ℝ}
+    (hv : IsFiedlerVector (laplacian G) v) {i j : V} (hij : i ≠ j) (hadj : ¬ G.Adj i j) :
+    algebraicConnectivity G + (v i - v j) ^ 2 /
+        (1 + 2 / (lam (laplacian G) 3 - lam (laplacian G) 2)) ≤
+      algebraicConnectivity (addEdges G {s(i, j)}) := by
+  have hn := three_le_card h.connected hij hadj
+  rcases (sq_nonneg (v i - v j)).eq_or_lt with h0 | h0
+  · rw [← h0, zero_div, add_zero]
+    exact algebraicConnectivity_mono (le_addEdges G _)
+  have hδ : 0 < lam (laplacian G) 3 - lam (laplacian G) 2 := sub_pos.2 (h.2 hn)
+  have ht := sq_sub_le_two (posSemidef_laplacian G) (laplacian_mulVec_one G) h hv hij
+  rw [algebraicConnectivity, algebraicConnectivity, laplacian_addEdges_singleton hij hadj]
+  set δ := lam (laplacian G) 3 - lam (laplacian G) 2
+  set t := (v i - v j) ^ 2
+  have hε : t / (1 + 2 / δ) = t * δ / (δ + 2) := by field_simp
+  have h1 : δ - t * δ / (δ + 2) = δ * (δ + 2 - t) / (δ + 2) := by field_simp
+  have h2 : 0 < δ + 2 - t := by linarith
+  have h3 : t * δ / (δ + 2) < δ := by rw [← sub_pos, h1]; positivity
+  rw [hε]
+  refine lam_two_add_le (posSemidef_laplacian G) (laplacian_mulVec_one G) h hn hv hij (by positivity) h3 ?_
+  have h4 : t / (t * δ / (δ + 2)) = 1 + 2 / δ := by field_simp
+  rw [h4, h1, add_le_add_iff_left, div_le_div_iff₀ (by positivity) hδ, mul_div_assoc', le_div_iff₀ (by positivity)]
+  nlinarith [mul_pos hδ hδ, mul_pos h0 (mul_pos hδ hδ)]
 
 end Ghosh2006

@@ -2,6 +2,7 @@ module
 
 public import Fiedler1973.Properties.Complement
 public import Ghosh2006.Heuristic.Bounds
+public import Ghosh2006.Relaxation.Relaxation
 public import Ghosh2006.Spectrum.Multiplicity
 
 /-! # Section III: when `λ₂` is not isolated -/
@@ -199,5 +200,43 @@ theorem least_edges_to_increase [Nontrivial V] {G : SimpleGraph V} (hG : G.Conne
       rw [mem_eigenspace_iff, hv.eigenvector, h, algebraicConnectivity]
     rw [h0, Submodule.mem_bot] at h1
     exact hv.ne_zero h1
+
+/-- Which sets of new edges increase `λ₂` (`III:multiplicity:iff`): those for which no Fiedler vector has the same
+value at the ends of every edge. It is not in the paper, whose count of edges follows from it when the edges are in
+general position: an eigenspace of dimension `r` has a vector that satisfies `r - 1` such linear conditions. -/
+theorem algebraicConnectivity_lt_addEdges_iff [Nontrivial V] {G : SimpleGraph V} {E : Finset (Sym2 V)}
+    (hE : IsCandidateSet G E) : algebraicConnectivity G < algebraicConnectivity (addEdges G E) ↔
+      ∀ v, IsFiedlerVector (laplacian G) v → ∃ e ∈ E, stretch v e ≠ 0 := by
+  have hquad (y : V → ℝ) : y ⬝ᵥ laplacian (addEdges G E) *ᵥ y =
+      y ⬝ᵥ laplacian G *ᵥ y + ∑ e ∈ E, stretch y e := by
+    rw [laplacian_addEdges hE, add_mulVec, dotProduct_add, sum_mulVec, dotProduct_sum]
+    simp only [quad_edgeMatrix]
+  constructor
+  · intro h v hv
+    by_contra! h0
+    have h1 := lam_two_mul_le (posSemidef_laplacian (addEdges G E)) (laplacian_mulVec_one _) hv.orthogonal
+    rw [hv.unit, mul_one, hquad, sum_eq_zero h0, add_zero, hv.quad] at h1
+    exact h.not_ge h1
+  · intro h
+    by_contra! hle
+    obtain ⟨w, hw⟩ := exists_isFiedlerVector (posSemidef_laplacian (addEdges G E)) (laplacian_mulVec_one _)
+    have h1 := hquad w
+    rw [hw.quad] at h1
+    have h2 := lam_two_mul_le (posSemidef_laplacian G) (laplacian_mulVec_one G) hw.orthogonal
+    rw [hw.unit, mul_one] at h2
+    have h3 : 0 ≤ ∑ e ∈ E, stretch w e := sum_nonneg fun e _ => stretch_nonneg w e
+    simp only [algebraicConnectivity] at hle
+    have hquadw : w ⬝ᵥ laplacian G *ᵥ w = lam (laplacian G) 2 := by linarith
+    -- `w` minimizes the form of `L` on the unit vectors orthogonal to `1`, so it is an eigenvector of `L`
+    have hN := (posSemidef_sub_smul_centering_iff (posSemidef_laplacian G) (laplacian_mulVec_one G) _).2 le_rfl
+    have hNw : (laplacian G - lam (laplacian G) 2 • (1 - (Fintype.card V : ℝ)⁻¹ • vecMulVec (1 : V → ℝ) 1)) *ᵥ w =
+        laplacian G *ᵥ w - lam (laplacian G) 2 • w := by
+      rw [sub_mulVec, smul_mulVec, sub_mulVec, one_mulVec, smul_mulVec, vecMulVec_mulVec, dotProduct_comm 1 w,
+        hw.orthogonal, MulOpposite.op_zero, zero_smul, smul_zero, sub_zero]
+    have h4 := (hN.dotProduct_mulVec_zero_iff (x := w)).1 (by
+      rw [star_trivial, hNw, dotProduct_sub, hquadw, dotProduct_smul, hw.unit, smul_eq_mul, mul_one, sub_self])
+    rw [hNw, sub_eq_zero] at h4
+    obtain ⟨e, he, hne⟩ := h w ⟨hw.unit, hw.orthogonal, h4⟩
+    exact hne ((sum_eq_zero_iff_of_nonneg fun e _ => stretch_nonneg w e).1 (by linarith) e he)
 
 end Ghosh2006

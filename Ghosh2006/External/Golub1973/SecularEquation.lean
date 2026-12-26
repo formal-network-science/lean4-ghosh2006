@@ -46,7 +46,8 @@ theorem det_diagonal_add (d u : n → ℝ) (σ : ℝ) {x : ℝ} (hx : ∀ i, d i
   ring
 
 /-- **Golub (1973), Section 5** (`golub1973:secular`): a number `x` other than the `dᵢ` is an eigenvalue of
-`D + σ u uᵀ` if and only if it is a root of the secular equation `1 + σ ∑ᵢ uᵢ² / (dᵢ - x) = 0`. -/
+`D + σ u uᵀ` if and only if it is a root of the secular equation `1 + σ ∑ᵢ uᵢ² / (dᵢ - x) = 0`. The source assumes
+`uᵢ ≠ 0`, under which no `dᵢ` is an eigenvalue; for `x` other than the `dᵢ` the equivalence holds without it. -/
 theorem det_eq_zero_iff (d u : n → ℝ) (σ : ℝ) {x : ℝ} (hx : ∀ i, d i ≠ x) :
     (diagonal d + σ • vecMulVec u u - x • (1 : Matrix n n ℝ)).det = 0 ↔
       1 + σ * ∑ i, u i ^ 2 / (d i - x) = 0 := by

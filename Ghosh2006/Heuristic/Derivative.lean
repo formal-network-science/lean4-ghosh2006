@@ -1,6 +1,6 @@
 module
 
-public import Ghosh2006.Basic.SimpleRoot
+public import Ghosh2006.Basic.Analysis.Analytic.SimpleRoot
 public import Ghosh2006.Heuristic.Supergradient
 public import Ghosh2006.Relaxation.WeightedLaplacian
 public import Mathlib.Analysis.Matrix.Normed
@@ -228,5 +228,41 @@ theorem isGreedyChoice_iff {G : SimpleGraph V} (h : Isolated (laplacian G))
     refine ⟨v, hv, fun e' he' => ?_⟩
     have := hmax e' he'
     rwa [hd hv, hd hv] at this
+
+/-- The choice of the heuristic for the paper's convention on `v`: a unit eigenvector for `λ₂` that is not a multiple
+of `1`. For `λ₂ = 0` such a vector becomes, up to a factor, a Fiedler vector when its mean is subtracted, which does
+not change the differences `v_i - v_j`. -/
+theorem isGreedyChoice_iff_not_multiple {G : SimpleGraph V} {R : Finset (Sym2 V)} {e : Sym2 V} :
+    IsGreedyChoice G R e ↔ e ∈ R ∧ ∃ v : V → ℝ, v ⬝ᵥ v = 1 ∧
+      laplacian G *ᵥ v = lam (laplacian G) 2 • v ∧ (∀ c : ℝ, v ≠ c • 1) ∧
+      ∀ e' ∈ R, stretch v e' ≤ stretch v e := by
+  refine and_congr_right fun _ => ⟨fun ⟨v, hv, h⟩ => ⟨v, hv.unit, hv.eigenvector, ?_, h⟩, ?_⟩
+  · rintro c rfl
+    have h1 := hv.unit
+    have h2 := hv.orthogonal
+    rw [smul_dotProduct] at h2
+    rw [smul_dotProduct, dotProduct_smul, smul_comm, h2, smul_zero] at h1
+    exact zero_ne_one h1
+  · rintro ⟨v, hu, hev, hne, h⟩
+    by_cases h0 : lam (laplacian G) 2 = 0
+    · have : Nonempty V := by
+        by_contra hV
+        rw [not_nonempty_iff] at hV
+        simp [dotProduct] at hu
+      have hn : (Fintype.card V : ℝ) ≠ 0 := by simp
+      set m : ℝ := (v ⬝ᵥ 1) / Fintype.card V with hm
+      set w : V → ℝ := v - m • 1 with hw
+      have hw0 : w ≠ 0 := fun h1 => hne m (sub_eq_zero.1 h1)
+      have hw1 : w ⬝ᵥ 1 = 0 := by
+        have h11 : (1 : V → ℝ) ⬝ᵥ 1 = Fintype.card V := by simp [dotProduct]
+        rw [hw, sub_dotProduct, smul_dotProduct, h11, hm, smul_eq_mul, div_mul_cancel₀ _ hn, sub_self]
+      obtain ⟨s, hs, hs'⟩ := exists_unit_smul hw0
+      have hst (f : Sym2 V) : stretch (s • w) f = s ^ 2 * stretch v f := by
+        induction f with | _ i j =>
+        simp only [stretch_mk, hw, Pi.smul_apply, Pi.sub_apply, Pi.one_apply, smul_eq_mul]; ring
+      refine ⟨s • w, ⟨hs, by rw [smul_dotProduct, hw1, smul_zero], ?_⟩, fun e' he' => ?_⟩
+      · rw [h0, zero_smul, mulVec_smul, hw, mulVec_sub, hev, h0, mulVec_smul, laplacian_mulVec_one]; simp
+      · rw [hst, hst]; exact mul_le_mul_of_nonneg_left (h e' he') (sq_nonneg _)
+    · exact ⟨v, (isFiedlerVector_iff (isHermitian_laplacian G) (laplacian_mulVec_one G) h0).2 ⟨hu, hev⟩, h⟩
 
 end Ghosh2006

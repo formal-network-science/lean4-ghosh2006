@@ -14,8 +14,10 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {L Y : Matrix V V ℝ} {v : V �
 
 /-- **Section III** (`III:supergradient`): `v vᵀ` is a supergradient of `λ₂` at `L`:
 `λ₂(L + Y) ≤ λ₂(L) + Tr(Y v vᵀ)` for every symmetric `Y` with `Y 1 = 0` for which the right-hand side is
-nonnegative, in particular when `L + Y` is positive semidefinite. The argument of the paper: `v` is a unit
-vector orthogonal to `1`, so `λ₂(L + Y) ≤ vᵀ(L + Y)v` by the expression for `λ₂` of Section II. -/
+nonnegative, in particular when `L + Y` is positive semidefinite. The paper gives no argument. Proved from
+Courant's theorem on the plane of `1` and `v`; when `L + Y` is positive semidefinite, this is the expression for `λ₂`
+of Section II, at the vector `v`. For `λ₂(L) = 0`, the paper's `v` can be any unit eigenvector, but the inequality needs
+`v` orthogonal to `1`: for two nodes without an edge, `Y = a aᵀ` and `v = (1, 0)`, it says `2 ≤ 1`. -/
 theorem supergradient (hL : L.IsHermitian) (hL1 : L *ᵥ 1 = 0) (hv : IsFiedlerVector L v)
     (hY : Y.IsHermitian) (hY1 : Y *ᵥ 1 = 0) (h : 0 ≤ lam L 2 + trace (Y * vecMulVec v v)) :
     lam (L + Y) 2 ≤ lam L 2 + trace (Y * vecMulVec v v) := by

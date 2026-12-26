@@ -120,13 +120,14 @@ theorem semidefinite_program [Nontrivial V] (G : SimpleGraph V) (C : Finset (Sym
       IsGreatest (sdpFeasible G (relaxedFeasible C k)) (relaxedValue G C k) :=
   Ghosh2006.semidefinite_program G C
 
-set_option linter.unusedVariables false in -- `hx` is a hypothesis of the paper that the proof does not need
 /-- **Section II** (`II:boolean`): a solution of (5) that is Boolean is a solution of (3). -/
 theorem boolean_solution (G : SimpleGraph V) {C : Finset (Sym2 V)} {k : ℝ} {x : C → ℝ}
-    (hx : x ∈ booleanFeasible C k)
-    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x) :
-    IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x :=
-  Ghosh2006.boolean_solution G hmax
+    (hx : x ∈ relaxedFeasible C k)
+    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x)
+    (hbool : ∀ l, x l = 0 ∨ x l = 1) :
+    x ∈ booleanFeasible C k ∧
+      IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x :=
+  Ghosh2006.boolean_solution G hx hmax hbool
 
 /-- **Section II** (`II:not-boolean`): in general the solutions of (5) are not Boolean. -/
 theorem exists_no_boolean_solution :
@@ -154,7 +155,8 @@ theorem supergradient_fails :
 /-- **Section III** (`III:supergradient`): `v vᵀ` is a supergradient of `λ₂` at `L`:
 `λ₂(L + Y) ≤ λ₂(L) + Tr(Y v vᵀ)` for every symmetric `Y` with `Y 1 = 0` for which the right-hand side is
 nonnegative, in particular when `L + Y` is positive semidefinite. Here `L` is any positive semidefinite matrix
-with `L 1 = 0`, such as `L(x)` for `x ≥ 0`. -/
+with `L 1 = 0`, such as `L(x)` for `x ≥ 0`. For `λ₂(L) = 0`, the inequality needs `v` orthogonal to `1`: for two
+nodes without an edge, `Y = a aᵀ` and `v = (1, 0)`, it says `2 ≤ 1`. -/
 theorem supergradient {L Y : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) {v : V → ℝ}
     (hv : IsFiedlerVector L v) (hY : Y.IsHermitian) (hY1 : Y *ᵥ 1 = 0)
     (h : 0 ≤ lam L 2 + trace (Y * vecMulVec v v)) :
@@ -287,10 +289,25 @@ theorem weak_upper_bound (G : SimpleGraph V) {v : V → ℝ} (hv : IsFiedlerVect
   Ghosh2006.weak_upper_bound G hv hij hadj
 
 /-- **Section III.B.2** (`III.B.2:increasing`): the bounds (8) and (9) increase with `(v_i - v_j)²`, whose values are
-in `[0, 2]`, so that the choice of the heuristic maximizes both. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
+in `[0, 2]`. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
 theorem bounds_strictMono {δ c s t : ℝ} (hδ : 0 < δ) (hc : 0 < c) (hs : 0 ≤ s) (hst : s < t) (ht : t ≤ 2) :
     s / (6 / δ + 3 / 2) < t / (6 / δ + 3 / 2) ∧ s / (1 + (2 - s) / c) < t / (1 + (2 - t) / c) :=
   Ghosh2006.bounds_strictMono hδ hc hs hst ht
+
+/-- **Section III.B.2** (`III.B.2:maximizes`): if `λ₂` is isolated, the edge `e` that the heuristic chooses maximizes
+both the lower bound (8) and the upper bound (9) over the remaining candidate edges. -/
+theorem greedy_maximizes_bounds {G : SimpleGraph V} (h : Isolated (laplacian G)) {R : Finset (Sym2 V)}
+    (hR : IsCandidateSet G R) {e : Sym2 V} (he : IsGreedyChoice G R e) {v : V → ℝ}
+    (hv : IsFiedlerVector (laplacian G) v) {e' : Sym2 V} (he' : e' ∈ R) :
+    algebraicConnectivity G + stretch v e' /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ≤
+      algebraicConnectivity G + stretch v e /
+        (6 / (lam (laplacian G) 3 - lam (laplacian G) 2) + 3 / 2) ∧
+    algebraicConnectivity G + stretch v e' /
+        (1 + (2 - stretch v e') / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) ≤
+      algebraicConnectivity G + stretch v e /
+        (1 + (2 - stretch v e) / (lam (laplacian G) (Fintype.card V) - lam (laplacian G) 2)) :=
+  Ghosh2006.greedy_maximizes_bounds h hR he hv he'
 
 /-- **Section III.B.2** (`III.B.2:interlacing:fails`): the strict interlacing `λ_i < d_i < λ_{i+1}` can fail for
 the eigenvalues `d_i` of `L + a aᵀ`, also when the eigenvalues of `L` are distinct. -/
@@ -311,7 +328,7 @@ theorem interlacing {L : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0
       (∀ a : Fin (Fintype.card V), 0 < (a : ℕ) → q a ⬝ᵥ edgeVector i j ≠ 0) → 2 ≤ m →
         lam L m < lam (L + edgeMatrix s(i, j)) m ∧
           lam (L + edgeMatrix s(i, j)) m < lam L (m + 1) :=
-  Ghosh2006.interlacing hL i j hm hmn
+  Ghosh2006.interlacing hL.isHermitian i j hm hmn
 
 /-- **Section III.B.2** (`eq:11:fails`): also when the eigenvalues of `L` are distinct, an eigenvalue of
 `L + a aᵀ` other than `d₁ = 0` need not be a root of the secular equation (11): here `d₂ = λ₂`. -/

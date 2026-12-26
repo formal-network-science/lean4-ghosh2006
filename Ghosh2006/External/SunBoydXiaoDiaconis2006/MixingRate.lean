@@ -1,6 +1,6 @@
 module
 
-public import Ghosh2006.Basic.MatrixExp
+public import Ghosh2006.Basic.Analysis.Matrix.Exponential
 public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -79,7 +79,7 @@ theorem heat_sq_le (hL : L.IsHermitian) (hL1 : L *ᵥ 1 = 0) {μ : ℝ}
     _ ≤ _ := mul_le_mul_of_nonneg_left h (sq_nonneg _)
 
 /-- **Sun, Boyd, Xiao and Diaconis (2006), Section 1.1** (`sun2006:1.1`): for the Markov process
-`π' = -Lπ` on `n` states with a symmetric positive semidefinite matrix `L` with `L 1 = 0`, the total variation
+`π' = -Lπ` on `n` states with a symmetric matrix `L` with `L 1 = 0`, the total variation
 distance of `π(t) = e^{-tL} π(0)` from the uniform distribution is at most `(1/2) √n e^{-λ₂t}`. Here `λ₂` is given
 by its property that `λ₂ zᵀz ≤ zᵀLz` for `z` orthogonal to `1`. The source gives no proof. Proved from the decay of
 the Euclidean norm (`heat_sq_le`) and the inequality of Cauchy and Schwarz. -/

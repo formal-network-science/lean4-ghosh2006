@@ -65,10 +65,12 @@ theorem relaxation {G : SimpleGraph V} {C : Finset (Sym2 V)} (hC : IsCandidateSe
   rw [hL E hE]
 
 /-- **Section II** (`II:boolean`): a solution of (5) that is Boolean is a solution of (3). -/
-theorem boolean_solution {k : ℝ} {x : C → ℝ}
-    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x) :
-    IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x :=
-  hmax.of_subset (booleanFeasible_subset C k)
+theorem boolean_solution {k : ℝ} {x : C → ℝ} (hx : x ∈ relaxedFeasible C k)
+    (hmax : IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (relaxedFeasible C k) x)
+    (hbool : ∀ l, x l = 0 ∨ x l = 1) :
+    x ∈ booleanFeasible C k ∧
+      IsMaxOn (fun x => lam (weightedLaplacian G C x) 2) (booleanFeasible C k) x :=
+  ⟨⟨hx.1, hbool⟩, hmax.of_subset (booleanFeasible_subset C k)⟩
 
 /-! ### Problem (6) -/
 

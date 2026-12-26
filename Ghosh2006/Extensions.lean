@@ -38,7 +38,8 @@ theorem budget_relaxation [Nontrivial V] (G : SimpleGraph V) {C : Finset (Sym2 V
 
 omit [Fintype V] [DecidableEq V] in
 /-- **Section V** (`V:substitution`): in the variables `y_l = c_l x_l`, for costs `c > 0`, the feasible set of (14) is
-given by `1ᵀy ≤ κ` and `y_l ∈ {0, c_l}`. -/
+given by `1ᵀy ≤ κ` and `y_l ∈ {0, c_l}`. The paper describes it as the choice of `k` of the `y_l`, but the constraint
+bounds the total cost, not the number of edges. -/
 theorem budget_substitution {C : Finset (Sym2 V)} {c : C → ℝ} (hc : ∀ l, 0 < c l) (κ : ℝ) :
     (fun x => c * x) '' budgetBoolean c κ = {y | ∑ l, y l ≤ κ ∧ ∀ l, y l = 0 ∨ y l = c l} := by
   ext y

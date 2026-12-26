@@ -98,7 +98,9 @@ noncomputable def relaxedValue (G : SimpleGraph V) (C : Finset (Sym2 V)) (k : �
   sSup ((fun x => lam (weightedLaplacian G C x) 2) '' relaxedFeasible C k)
 
 /-- One step of the greedy heuristic, for the current graph `G` and the remaining candidates `R`: the
-edge `e ∈ R` has the largest `(v_i - v_j)²` for some Fiedler vector `v` of `G`. -/
+edge `e ∈ R` has the largest `(v_i - v_j)²` for some Fiedler vector `v` of `G`. If `G` is not connected,
+the paper takes for `v` a unit eigenvector for `0` that is not a multiple of `1`; the choices are the
+same, since adding a multiple of `1` to `v` does not change the differences `v_i - v_j`. -/
 def IsGreedyChoice (G : SimpleGraph V) (R : Finset (Sym2 V)) (e : Sym2 V) : Prop :=
   e ∈ R ∧ ∃ v, IsFiedlerVector (laplacian G) v ∧ ∀ e' ∈ R, stretch v e' ≤ stretch v e
 

@@ -73,8 +73,8 @@ import all NetworkScience.Multigraph.Blocks
 import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
-import all Ghosh2006.Basic.MatrixExp
-import all Ghosh2006.Basic.SimpleRoot
+import all Ghosh2006.Basic.Analysis.Analytic.SimpleRoot
+import all Ghosh2006.Basic.Analysis.Matrix.Exponential
 import all Ghosh2006.Defs
 import all Ghosh2006.Extensions
 import all Ghosh2006.External.BoydVandenberghe2004.PointwiseInfimum
@@ -190,6 +190,7 @@ meta def paperResults : List (String × Name) :=
    ("III:not-isolated:fails", ``Ghosh2006.not_isolated_fails),
    ("III:multiplicity", ``Ghosh2006.least_edges_to_increase),
    ("III:multiplicity:any", ``Ghosh2006.multiplicity_edges_not_enough),
+   ("III:multiplicity:iff", ``Ghosh2006.algebraicConnectivity_lt_addEdges_iff),
    ("III.B.1:kernel", ``Ghosh2006.laplacian_mulVec_eq_zero_iff),
    ("III.B.1:basis", ``Ghosh2006.componentVector_spec),
    ("III.B.1:edge", ``Ghosh2006.greedy_connects),
@@ -205,6 +206,8 @@ meta def paperResults : List (String × Name) :=
    ("III.B.2:test", ``Ghosh2006.one_le_secularSum_iff),
    ("eq:12", ``Ghosh2006.epsilon_spec),
    ("III.B.2:increasing", ``Ghosh2006.bounds_strictMono),
+   ("III.B.2:maximizes", ``Ghosh2006.greedy_maximizes_bounds),
+   ("eq:8:sharper", ``Ghosh2006.lower_bound_sharper),
    ("eq:9:sharper", ``Ghosh2006.lam_two_add_edgeMatrix_le_sum),
    ("III.C:sides", ``Ghosh2006.partition_sides),
    ("eq:13:objective", ``Ghosh2006.quad_laplacian),
@@ -264,6 +267,7 @@ meta def solutionResults : List Name :=
    ``Ghosh2006Challenge.upper_bound,
    ``Ghosh2006Challenge.weak_upper_bound,
    ``Ghosh2006Challenge.bounds_strictMono,
+   ``Ghosh2006Challenge.greedy_maximizes_bounds,
    ``Ghosh2006Challenge.strict_interlacing_fails,
    ``Ghosh2006Challenge.interlacing,
    ``Ghosh2006Challenge.secular_roots_fails,
