@@ -88,25 +88,14 @@ theorem IsEigenbasis.second_sq (hq : IsEigenbasis L q) (hL : L.PosSemidef) (hL1 
   · rw [h2]
   · rw [h2, Pi.neg_apply, Pi.neg_apply]; ring
 
-/-- The sum of the secular equation with its term for `λ₂` apart. The other terms are those for `λ₃, …, λ_n`. -/
+/-- The sum of the secular equation with its term for `λ₂` apart, for a Fiedler vector `v`. -/
 theorem secularSum_split (hq : IsEigenbasis L q) (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
     (hv : IsFiedlerVector L v) (i j : V) (d : ℝ) :
     secularSum L q (edgeVector i j) d = (v i - v j) ^ 2 / (d - lam L 2) -
       ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
         (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - d) else 0 := by
   have := nontrivial_of_unit_orthogonal hv.unit hv.orthogonal
-  have hn : 1 < Fintype.card V := Fintype.one_lt_card
-  have h1 : (v i - v j) ^ 2 / (d - lam L 2) = ∑ m : Fin (Fintype.card V),
-      if m = ⟨1, hn⟩ then (v i - v j) ^ 2 / (d - lam L 2) else 0 := by simp
-  rw [secularSum, h1, ← sum_sub_distrib]
-  refine sum_congr rfl fun m _ => ?_
-  rcases Nat.lt_trichotomy (m : ℕ) 1 with h2 | h2 | h2
-  · have h3 : m ≠ ⟨1, hn⟩ := fun h => by rw [h] at h2; exact lt_irrefl _ h2
-    simp [h3, show ¬ 0 < (m : ℕ) by omega, show ¬ 2 ≤ (m : ℕ) by omega]
-  · have h3 : m = ⟨1, hn⟩ := Fin.ext h2
-    rw [ite_eq_left (by omega), ite_eq_left h3, ite_eq_right (by omega), hq.second_sq hL hL1 h hv i j h2, h2, sub_zero]
-  · have h3 : m ≠ ⟨1, hn⟩ := fun h => by rw [h] at h2; exact lt_irrefl _ h2
-    rw [ite_eq_left (by omega), ite_eq_right h3, ite_eq_left (by omega), zero_sub, ← neg_sub (lam L (m + 1)), div_neg]
+  rw [secularSum_eq_sub L q _ d Fintype.one_lt_card, hq.second_sq hL hL1 h hv i j rfl]
 
 /-- `u₂² + … + u_n² = 2`, with the terms for `λ₃, …, λ_n` on their own. -/
 theorem sum_sq_tail (hq : IsEigenbasis L q) (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
@@ -150,7 +139,10 @@ theorem lam_two_add_epsilon_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Iso
   have hδ : 0 < lam L 3 - lam L 2 := sub_pos.2 (h.2 hn)
   obtain ⟨hε0, hεδ, hε⟩ := epsilon_spec hδ h0 (sq_sub_le_two hL hL1 h hv hij)
   set ε := epsilon (lam L 3 - lam L 2) ((v i - v j) ^ 2)
-  refine (one_le_secularSum_iff hL hL1 h.1 hq i j (by linarith) fun _ => by linarith).1 ?_
+  have hu : q ⟨1, by omega⟩ ⬝ᵥ edgeVector i j ≠ 0 := fun h1 => by
+    rw [← hq.second_sq hL hL1 h hv i j (m := ⟨1, by omega⟩) rfl, h1] at h0
+    simp at h0
+  refine (one_le_secularSum_iff hL hL1 h hq i j (by omega) hu (by linarith) fun _ => by linarith).1 ?_
   rw [secularSum_split hq hL hL1 h hv, add_sub_cancel_left]
   have h2 : ∑ m : Fin (Fintype.card V), (if 2 ≤ (m : ℕ) then
       (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - (lam L 2 + ε)) else 0) ≤
@@ -174,7 +166,11 @@ theorem lam_two_add_epsilon_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Iso
 positive semidefinite matrix `L` with `L 1 = 0`:
 `λ₂(L + a aᵀ) ≤ λ₂ + u₂² / (1 + ∑_{i ≥ 3} uᵢ² / (λᵢ - λ₂))`. For `d` between `λ₂` and `d₂` the sum of the secular
 equation is at least `1`, that is, `d ≤ λ₂ + u₂² / (1 + ∑_{i ≥ 3} uᵢ² / (λᵢ - d))`, whose right-hand side is
-decreasing in `d`. -/
+decreasing in `d`.
+
+Departure from the paper: the paper uses this relation at `d = d₂`, where it is an equality, for `d₂` strictly between
+`λ₂` and `λ₃`. Since `d₂ = λ₃` can occur, it is used here for every `d < d₂`. For `u₂ = 0`, when `d₂ = λ₂`, the bound
+is that of the supergradient. -/
 theorem lam_two_add_edgeMatrix_le_sum (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
     (hq : IsEigenbasis L q) (hv : IsFiedlerVector L v) (i j : V) :
     lam (L + edgeMatrix s(i, j)) 2 ≤ lam L 2 + (v i - v j) ^ 2 /
@@ -190,12 +186,19 @@ theorem lam_two_add_edgeMatrix_le_sum (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (
     split_ifs with hm
     · exact div_nonneg (sq_nonneg _) (sub_nonneg.2 ((h.2 (by omega)).le.trans (hgt m hm)))
     · exact le_rfl
+  by_cases hu : q ⟨1, hn⟩ ⬝ᵥ edgeVector i j = 0
+  · have h0 : stretch v s(i, j) = 0 := by
+      rw [stretch_mk, ← hq.second_sq hL hL1 h hv i j (m := ⟨1, hn⟩) rfl, hu, sq, zero_mul]
+    have h1 := supergradient hL.isHermitian hL1 hv (isHermitian_edgeMatrix s(i, j)) (edgeMatrix_mulVec_one _)
+      (by rw [trace_edgeMatrix_mul, h0, add_zero]; exact lam_two_nonneg hL)
+    rw [trace_edgeMatrix_mul, h0, add_zero] at h1
+    exact h1.trans (le_add_of_nonneg_right (by positivity))
   refine le_of_forall_lt_imp_le_of_dense fun d hd => ?_
   rcases le_or_gt d (lam L 2) with hd2 | hd2
   · exact hd2.trans (le_add_of_nonneg_right (by positivity))
-  have hd3 (h3 : 3 ≤ Fintype.card V) : d < lam L 3 := hd.trans_le (by
-    rw [edgeMatrix_mk]; exact lam_add_vecMulVec_le hL.isHermitian _ one_le_two h3)
-  have h1 := (one_le_secularSum_iff hL hL1 h.1 hq i j hd2 hd3).2 hd.le
+  have hd3 (h3 : 3 ≤ Fintype.card V) : d < lam L 3 :=
+    hd.trans_le (interlacing hL i j one_le_two h3).1.2
+  have h1 := (one_le_secularSum_iff hL hL1 h hq i j hn hu hd2 hd3).2 hd.le
   rw [secularSum_split hq hL hL1 h hv] at h1
   have h2 : S ≤ ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
         (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - d) else 0 := by

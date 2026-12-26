@@ -1,0 +1,22 @@
+# label	difference	reason
+# The differences between the routes of the paper (paper_routes.tsv) and of the formal proofs that
+# scripts/route_check.py reports, each with its reason. "*" stands for every result.
+II:boolean	-eq:5	the reason the paper gives for the bound of (5), that its feasible set contains that of (3), applies directly to a Boolean solution, for every k
+*	+intro:one	L 1 = 0 is a property of the Laplacian matrix that the paper uses without citing it
+*	+eq:1	L = sum of the a_l a_l^T is the form in which an added edge changes the Laplacian matrix; the paper uses it without citing it
+eq:7	+II:psd	L(x) is positive semidefinite, so that lambda_1 = 0 and an isolated lambda_2 is positive
+III:multiplicity	+intro:monotone	the paper leaves the proof to the source; an added edge does not lower lambda_2
+III:multiplicity	+intro:connected	the hypothesis lambda_2 > 0 is stated as connectedness
+III:multiplicity	+horn1985:4.2	the paper leaves the proof to the source; used for lambda_2 < n when the graph is not complete, so that some r edges exist
+III:multiplicity	+eq:13:objective	as for horn1985:4.2, on the complement of the graph
+*	+intro:connected	lambda_2 = 0 when the graph is not connected, and lambda_2 > 0 when it is; the paper uses it without citing it
+III.B.1:edge	+III.B.1:kernel	a vector constant on the connected graph with all the candidate edges is a multiple of 1: the step that repairs the argument of the paper, which considers all pairs of nodes
+*	+III:unique	u_2 = v_i - v_j up to the sign: q_2 and the Fiedler vector v agree up to the sign
+*	+bunch1978:1:strict	the strict inequalities of the interlacing are the second part of the theorem cited
+III.B.2:test	-III.B.2:interlacing	the inequality lambda_2 <= d_2 comes from the theorem cited for the interlacing (bunch1978:1), which also covers a matrix with two rows
+eq:9:sharper	+III.B.2:test	the paper takes d_2 strictly between lambda_2 and lambda_3, as the root of (11) there; since d_2 = lambda_3 can occur, the relation is used at every d < d_2, where the sum of (11) is at least 1
+eq:9:sharper	+III:supergradient	the case u_2 = 0, where d_2 = lambda_2 is not a root of (11)
+eq:14	-eq:5	"exactly as before": the argument of (5) for the constraint c^T x <= k, from the same lemmas
+eq:14	-eq:6	"exactly as before": the argument of (6) for the constraint c^T x <= k, from the same lemmas
+eq:14	+II:psd	as in (6)
+eq:14	+horn1985:4.2	as in (6)

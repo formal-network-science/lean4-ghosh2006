@@ -58,10 +58,11 @@ theorem relaxation {G : SimpleGraph V} {C : Finset (Sym2 V)} (hC : IsCandidateSe
       ((fun x => lam (weightedLaplacian G C x) 2) '' relaxedFeasible C k) (relaxedValue G C k)) ∧
     ∀ E ⊆ C, algebraicConnectivity (addEdges G E) ≤ relaxedValue G C E.card := by
   refine ⟨fun k hk => isGreatest_relaxedValue G C hk, fun E hE => ?_⟩
+  obtain ⟨hbij, hL⟩ := boolean_form hC E.card
   refine (isGreatest_relaxedValue G C ⟨by positivity, by exact_mod_cast card_le_card hE⟩).2
-    ⟨indicatorVector C E, booleanFeasible_subset C _ ((bijOn_indicatorVector C _).mapsTo ⟨hE, rfl⟩), ?_⟩
+    ⟨indicatorVector C E, booleanFeasible_subset C _ (hbij.mapsTo ⟨hE, rfl⟩), ?_⟩
   simp only [algebraicConnectivity]
-  rw [laplacian_addEdges_eq hC hE]
+  rw [hL E hE]
 
 /-- **Section II** (`II:boolean`): a solution of (5) that is Boolean is a solution of (3). -/
 theorem boolean_solution {k : ℝ} {x : C → ℝ}

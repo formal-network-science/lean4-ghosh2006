@@ -3,6 +3,7 @@ module
 public import Ghosh2006.External.BunchNielsenSorensen1978.Interlacing
 public import Ghosh2006.External.Golub1973.SecularEquation
 public import Ghosh2006.Heuristic.Derivative
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-! # Section III.B.2: interlacing, and the secular equation (11)
 
@@ -135,54 +136,60 @@ theorem prod_sub_lam_add_edgeMatrix (hq : IsEigenbasis L q) (hL : L.PosSemidef) 
       (∏ m : Fin (Fintype.card V), (d - lam L (m + 1))) * (1 - secularSum L q (edgeVector i j) d) := by
   rw [edgeMatrix_mk, prod_sub_lam_add_vecMulVec hq hL.isHermitian _ hd, secularSum_eq hq hL hL1 h12]
 
+/-- If `λ_{a + 1}` is a simple eigenvalue of `L`, and the entry `a` of `u` is not `0`, then `λ_{a + 1}` is not an
+eigenvalue of `L + a aᵀ`. -/
+theorem lam_add_edgeMatrix_ne (hL : L.PosSemidef) (hq : IsEigenbasis L q) (i j : V)
+    {a : Fin (Fintype.card V)} (hsimple : ∀ k, k ≠ a → lam L (k + 1) ≠ lam L (a + 1))
+    (hu : q a ⬝ᵥ edgeVector i j ≠ 0) {m : ℕ} (hm : 1 ≤ m) (hmn : m ≤ Fintype.card V) :
+    lam (L + edgeMatrix s(i, j)) m ≠ lam L (a + 1) := by
+  have hC := (posSemidef_add_edgeMatrix hL s(i, j)).isHermitian
+  intro h
+  obtain ⟨p, hp⟩ := exists_isEigenbasis hC
+  have hp1 := hp.eigenvector ⟨m - 1, by omega⟩
+  have hq0 (r : Fin (Fintype.card V) → V → ℝ) (hr : ∀ i j, r i ⬝ᵥ r j = if i = j then 1 else 0)
+      (k : Fin (Fintype.card V)) : r k ≠ 0 := fun h0 => by simpa [h0] using hr k k
+  simp only [show m - 1 + 1 = m by omega] at hp1
+  rw [h] at hp1
+  have key := External.BunchNielsenSorensen1978.update_mulVec_ne (ρ := 1) (z := edgeVector i j)
+    hL.isHermitian one_ne_zero (hq0 q hq.orthonormal a) (hq.eigenvector a) (fun w hw hLw => ?_)
+    (hq0 p hp.orthonormal ⟨m - 1, by omega⟩)
+  · rw [one_smul, ← edgeMatrix_mk] at key
+    exact key hp1
+  · -- an eigenvector `w` for the simple eigenvalue `λ_{a + 1}` is a multiple of `q a`
+    have hw0 (k : Fin (Fintype.card V)) (hk : k ≠ a) : q k ⬝ᵥ w = 0 := by
+      have h1 := hq.dotProduct_mulVec_basis hL.isHermitian k w
+      rw [hLw, dotProduct_smul, smul_eq_mul] at h1
+      by_contra h2
+      exact hsimple k hk (mul_right_cancel₀ h2 h1).symm
+    have hww : w ⬝ᵥ w = (q a ⬝ᵥ w) * (q a ⬝ᵥ w) := (hq.expansion w w).trans
+      (sum_eq_single a (fun k _ hk => by rw [hw0 k hk, mul_zero]) (by simp))
+    have hzw : edgeVector i j ⬝ᵥ w = (q a ⬝ᵥ edgeVector i j) * (q a ⬝ᵥ w) := by
+      rw [hq.expansion]
+      exact sum_eq_single a (fun k _ hk => by rw [hw0 k hk, mul_zero]) (by simp)
+    rw [hzw]
+    refine mul_ne_zero hu fun h5 => hw ?_
+    rw [h5, mul_zero] at hww
+    exact dotProduct_self_eq_zero.1 hww
+
 /-- If the eigenvalues of `L` are distinct and `u₂, …, u_n` are not `0`, then none of the eigenvalues
 `d₂, …, d_n` of `L + a aᵀ` is an eigenvalue of `L`. -/
-theorem lam_add_edgeMatrix_ne (hL : L.PosSemidef) (hq : IsEigenbasis L q) (i j : V)
+theorem lam_add_edgeMatrix_ne_of_distinct (hL : L.PosSemidef) (hq : IsEigenbasis L q) (i j : V)
     (hdist : ∀ a, 1 ≤ a → a < Fintype.card V → lam L a < lam L (a + 1))
     (hu : ∀ a : Fin (Fintype.card V), 0 < (a : ℕ) → q a ⬝ᵥ edgeVector i j ≠ 0) {m : ℕ} (hm : 2 ≤ m)
     (hmn : m ≤ Fintype.card V) (a : Fin (Fintype.card V)) :
     lam (L + edgeMatrix s(i, j)) m ≠ lam L (a + 1) := by
-  have : Nonempty V := ⟨i⟩
   have hmono (b c : ℕ) (hb : 1 ≤ b) (hbc : b < c) (hc : c ≤ Fintype.card V) : lam L b < lam L c := by
     obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hbc
     exact (lam_mono hL.isHermitian hb (by omega) (by omega)).trans_lt (hdist (b + c) (by omega) (by omega))
-  have hC := (posSemidef_add_edgeMatrix hL s(i, j)).isHermitian
-  intro h
   rcases Nat.eq_zero_or_pos (a : ℕ) with ha | ha
   · have h1 : lam L m ≤ lam (L + edgeMatrix s(i, j)) m := by
       rw [edgeMatrix_mk]; exact lam_le_lam_add_vecMulVec hL.isHermitian _ (by omega) hmn
-    have h2 := hmono 1 m le_rfl (by omega) hmn
-    rw [h, ha] at h1
-    exact absurd h1 (not_le.2 h2)
-  · obtain ⟨p, hp⟩ := exists_isEigenbasis hC
-    have hp1 := hp.eigenvector ⟨m - 1, by omega⟩
-    have hq0 (r : Fin (Fintype.card V) → V → ℝ) (hr : ∀ i j, r i ⬝ᵥ r j = if i = j then 1 else 0)
-        (k : Fin (Fintype.card V)) : r k ≠ 0 := fun h0 => by simpa [h0] using hr k k
-    simp only [show m - 1 + 1 = m by omega] at hp1
-    rw [h] at hp1
-    have key := External.BunchNielsenSorensen1978.update_mulVec_ne (ρ := 1) (z := edgeVector i j)
-      hL.isHermitian one_ne_zero (hq0 q hq.orthonormal a) (hq.eigenvector a) (fun w hw hLw => ?_)
-      (hq0 p hp.orthonormal ⟨m - 1, by omega⟩)
-    · rw [one_smul, ← edgeMatrix_mk] at key
-      exact key hp1
-    · -- an eigenvector `w` for the simple eigenvalue `λ_{a + 1}` is a multiple of `q a`
-      have hw0 (k : Fin (Fintype.card V)) (hk : k ≠ a) : q k ⬝ᵥ w = 0 := by
-        have h1 := hq.dotProduct_mulVec_basis hL.isHermitian k w
-        rw [hLw, dotProduct_smul, smul_eq_mul] at h1
-        by_contra h2
-        have h3 := mul_right_cancel₀ h2 h1
-        rcases Nat.lt_or_gt_of_ne (fun h => hk (Fin.ext h)) with h4 | h4
-        · exact (hmono (k + 1) (a + 1) (by omega) (by omega) (by omega)).ne h3.symm
-        · exact (hmono (a + 1) (k + 1) (by omega) (by omega) (by omega)).ne h3
-      have hww : w ⬝ᵥ w = (q a ⬝ᵥ w) * (q a ⬝ᵥ w) := (hq.expansion w w).trans
-        (sum_eq_single a (fun k _ hk => by rw [hw0 k hk, mul_zero]) (by simp))
-      have hzw : edgeVector i j ⬝ᵥ w = (q a ⬝ᵥ edgeVector i j) * (q a ⬝ᵥ w) := by
-        rw [hq.expansion]
-        exact sum_eq_single a (fun k _ hk => by rw [hw0 k hk, mul_zero]) (by simp)
-      rw [hzw]
-      refine mul_ne_zero (hu a ha) fun h5 => hw ?_
-      rw [h5, mul_zero] at hww
-      exact dotProduct_self_eq_zero.1 hww
+    rw [ha]
+    exact ((hmono 1 m le_rfl (by omega) hmn).trans_le h1).ne'
+  · refine lam_add_edgeMatrix_ne hL hq i j (fun k hk => ?_) (hu a ha) (by omega) hmn
+    rcases Nat.lt_or_gt_of_ne (fun h => hk (Fin.ext h)) with h | h
+    · exact (hmono (k + 1) (a + 1) (by omega) (by omega) (by omega)).ne
+    · exact (hmono (a + 1) (k + 1) (by omega) (by omega) (by omega)).ne'
 
 /-- **Section III.B.2** (`III.B.2:interlacing`): `λ_i ≤ d_i ≤ λ_{i+1}` for the eigenvalues `λ_i` of `L` and `d_i`
 of `L + a aᵀ`, and both inequalities are strict, for `i ≥ 2`, if the eigenvalues of `L = Q Λ Qᵀ` are distinct
@@ -199,10 +206,10 @@ theorem interlacing (hL : L.PosSemidef) (i j : V) {m : ℕ}
     exact ⟨lam_le_lam_add_vecMulVec hL.isHermitian _ hm hmn.le,
       lam_add_vecMulVec_le hL.isHermitian _ hm hmn⟩
   refine ⟨h, fun q hq hdist hu h2 => ⟨h.1.lt_of_ne ?_, h.2.lt_of_ne ?_⟩⟩
-  · have := lam_add_edgeMatrix_ne hL hq i j hdist hu h2 hmn.le ⟨m - 1, by omega⟩
+  · have := lam_add_edgeMatrix_ne_of_distinct hL hq i j hdist hu h2 hmn.le ⟨m - 1, by omega⟩
     simp only [show m - 1 + 1 = m by omega] at this
     exact this.symm
-  · exact lam_add_edgeMatrix_ne hL hq i j hdist hu h2 hmn.le ⟨m, hmn⟩
+  · exact lam_add_edgeMatrix_ne_of_distinct hL hq i j hdist hu h2 hmn.le ⟨m, hmn⟩
 
 /-- **Equation (11)** (`eq:11`): the eigenvalues of `L + a aᵀ` that are not eigenvalues of `L = Q Λ Qᵀ` are the
 roots of the secular equation `∑_{i ≥ 2} u_i² / (d - λ_i) = 1`, where `u = Qᵀa`. If the eigenvalues of `L` are
@@ -236,7 +243,7 @@ theorem secular_equation (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0)
     rw [h1, h, mul_eq_zero, or_iff_right h0, sub_eq_zero, eq_comm]
   refine ⟨key, fun hdist hu => ⟨?_, fun ⟨hd, h⟩ => ?_⟩⟩
   · rintro ⟨m, hm, hmn, rfl⟩
-    have hd := lam_add_edgeMatrix_ne hL hq i j hdist hu hm hmn
+    have hd := lam_add_edgeMatrix_ne_of_distinct hL hq i j hdist hu hm hmn
     exact ⟨hd, (key hd).1 ⟨m, by omega, hmn, rfl⟩⟩
   · obtain ⟨m, hm, hmn, hdm⟩ := (key hd).2 h
     refine ⟨m, ?_, hmn, hdm⟩
@@ -246,56 +253,117 @@ theorem secular_equation (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0)
       ← lam_one_eq_zero hL hL1] at hdm
     exact hd ⟨0, Fintype.card_pos⟩ hdm
 
+/-! ### The secular equation between `λ₂` and `λ₃` -/
+
+/-- The sum of the secular equation with its term for `λ₂` apart. The other terms are those for `λ₃, …, λ_n`. -/
+theorem secularSum_eq_sub (L : Matrix V V ℝ) (q : Fin (Fintype.card V) → V → ℝ) (a : V → ℝ) (d : ℝ)
+    (hn : 1 < Fintype.card V) :
+    secularSum L q a d = (q ⟨1, hn⟩ ⬝ᵥ a) ^ 2 / (d - lam L 2) -
+      ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then (q m ⬝ᵥ a) ^ 2 / (lam L (m + 1) - d) else 0 := by
+  have h1 : (q ⟨1, hn⟩ ⬝ᵥ a) ^ 2 / (d - lam L 2) = ∑ m : Fin (Fintype.card V),
+      if m = ⟨1, hn⟩ then (q ⟨1, hn⟩ ⬝ᵥ a) ^ 2 / (d - lam L 2) else 0 := by simp
+  rw [secularSum, h1, ← sum_sub_distrib]
+  refine sum_congr rfl fun m _ => ?_
+  rcases Nat.lt_trichotomy (m : ℕ) 1 with h2 | h2 | h2
+  · have h3 : m ≠ ⟨1, hn⟩ := fun h => by rw [h] at h2; exact lt_irrefl _ h2
+    simp [h3, show ¬ 0 < (m : ℕ) by omega, show ¬ 2 ≤ (m : ℕ) by omega]
+  · have h3 : m = ⟨1, hn⟩ := Fin.ext h2
+    subst h3
+    simp
+  · have h3 : m ≠ ⟨1, hn⟩ := fun h => by rw [h] at h2; exact lt_irrefl _ h2
+    rw [ite_eq_left (by omega), ite_eq_right h3, ite_eq_left (by omega), zero_sub, ← neg_sub (lam L (m + 1)), div_neg]
+
 /-- The step of the proof of the bounds that locates `d₂ = λ₂(L + a aᵀ)` (`III.B.2:test`): for `d` between `λ₂` and
-`λ₃`, the sum of the secular equation at `d` is at least `1` if and only if `d ≤ d₂`. With interlacing, the
-identity for the characteristic polynomials gives the sign of `1 - ∑ᵢ uᵢ² / (d - λᵢ)`. The eigenvalues need not be
-distinct, and the entries of `u` can be `0`. -/
-theorem one_le_secularSum_iff (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h12 : lam L 1 < lam L 2)
-    (hq : IsEigenbasis L q) (i j : V) {d : ℝ} (hd2 : lam L 2 < d) (hd3 : 3 ≤ Fintype.card V → d < lam L 3) :
+`λ₃`, and `u₂ ≠ 0`, the sum of the secular equation (11) at `d` is at least `1` if and only if `d ≤ d₂`. The sum is
+decreasing between `λ₂` and `λ₃`, and by interlacing `d₂` is its only possible root there.
+
+Departure from the paper: the paper takes `d₂` strictly between `λ₂` and `λ₃`, where it is the root of (11). With
+`d₂ = λ₃`, which can occur, the sum has no root between `λ₂` and `λ₃`; it is then greater than `1` there, by the
+intermediate value theorem. -/
+theorem one_le_secularSum_iff (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolated L)
+    (hq : IsEigenbasis L q) (i j : V) (hn : 1 < Fintype.card V) (hu : q ⟨1, hn⟩ ⬝ᵥ edgeVector i j ≠ 0)
+    {d : ℝ} (hd2 : lam L 2 < d) (hd3 : 3 ≤ Fintype.card V → d < lam L 3) :
     1 ≤ secularSum L q (edgeVector i j) d ↔ d ≤ lam (L + edgeMatrix s(i, j)) 2 := by
   have : Nonempty V := ⟨i⟩
-  have : Nontrivial V := by
-    by_contra hV
-    rw [not_nontrivial_iff_subsingleton] at hV
-    rw [lam_two_of_subsingleton, lam_one_eq_zero hL hL1] at h12
-    exact lt_irrefl _ h12
-  have hn : 1 < Fintype.card V := Fintype.one_lt_card
-  have hlt (m : Fin (Fintype.card V)) (hm : 2 ≤ (m : ℕ)) : d < lam L (m + 1) :=
-    (hd3 (by omega)).trans_le (lam_mono hL.isHermitian (by omega) (by omega) (by omega))
-  have hgt (m : Fin (Fintype.card V)) (hm : (m : ℕ) < 2) : lam L (m + 1) < d :=
-    (lam_mono hL.isHermitian (by omega) (by omega) (by omega)).trans_lt hd2
-  have hd (m : Fin (Fintype.card V)) : d ≠ lam L (m + 1) := by
-    rcases Nat.lt_or_ge (m : ℕ) 2 with h | h
-    · exact (hgt m h).ne'
-    · exact (hlt m h).ne
-  have h := prod_sub_lam_add_edgeMatrix hq hL hL1 h12 i j hd
-  have h0 : ∏ m : Fin (Fintype.card V), (d - lam L (m + 1)) ≠ 0 :=
-    prod_ne_zero_iff.2 fun m _ => sub_ne_zero.2 (hd m)
-  rw [mul_comm, ← div_eq_iff h0, ← prod_div_distrib, ← mul_prod_erase _ _ (mem_univ ⟨1, hn⟩)] at h
-  have hpos : 0 < ∏ m ∈ univ.erase (⟨1, hn⟩ : Fin (Fintype.card V)),
-      (d - lam (L + edgeMatrix s(i, j)) (m + 1)) / (d - lam L (m + 1)) := by
-    refine prod_pos fun m hm => ?_
-    have hm1 : (m : ℕ) ≠ 1 := fun h => (mem_erase.1 hm).1 (Fin.ext h)
+  have hge (m : Fin (Fintype.card V)) (hm : 2 ≤ (m : ℕ)) : lam L 3 ≤ lam L (m + 1) :=
+    lam_mono hL.isHermitian (by omega) (by omega) (by omega)
+  have hle (m : Fin (Fintype.card V)) (hm : (m : ℕ) < 2) : lam L (m + 1) ≤ lam L 2 :=
+    lam_mono hL.isHermitian (by omega) (by omega) (by omega)
+  -- between `λ₂` and `λ₃`, the roots of (11) are the eigenvalues of `L + a aᵀ`
+  have hroot {x : ℝ} (hx2 : lam L 2 < x) (hx3 : 3 ≤ Fintype.card V → x < lam L 3) :
+      (∃ m, 1 ≤ m ∧ m ≤ Fintype.card V ∧ x = lam (L + edgeMatrix s(i, j)) m) ↔
+        secularSum L q (edgeVector i j) x = 1 := by
+    refine (secular_equation hL hL1 h.1 hq i j x).1 fun m => ?_
     rcases Nat.lt_or_ge (m : ℕ) 2 with h2 | h2
-    · have hm0 : (m : ℕ) = 0 := by omega
-      have h3 := hgt m h2
-      rw [hm0, zero_add, lam_one_eq_zero hL hL1] at h3 ⊢
-      rw [lam_one_eq_zero (posSemidef_add_edgeMatrix hL _) (add_edgeMatrix_mulVec_one hL1 _), sub_zero,
-        div_self h3.ne']
-      exact one_pos
-    · have h3 : lam L (m + 1) ≤ lam (L + edgeMatrix s(i, j)) (m + 1) := by
-        rw [edgeMatrix_mk]; exact lam_le_lam_add_vecMulVec hL.isHermitian _ (by omega) (by omega)
-      have h4 := hlt m h2
-      exact div_pos_of_neg_of_neg (by linarith) (by linarith)
-  have h2 : 0 < d - lam L 2 := sub_pos.2 hd2
-  simp only [show 1 + 1 = 2 from rfl] at h
+    · exact ((hle m h2).trans_lt hx2).ne'
+    · exact ((hx3 (by omega)).trans_le (hge m h2)).ne
+  set u := q ⟨1, hn⟩ ⬝ᵥ edgeVector i j
+  have hu2 : 0 < u ^ 2 := by positivity
+  let T : ℝ → ℝ := fun x => ∑ m : Fin (Fintype.card V), if 2 ≤ (m : ℕ) then
+    (q m ⬝ᵥ edgeVector i j) ^ 2 / (lam L (m + 1) - x) else 0
+  have hS (x : ℝ) : secularSum L q (edgeVector i j) x = u ^ 2 / (x - lam L 2) - T x :=
+    secularSum_eq_sub L q _ x hn
   constructor
-  · intro hS
-    by_contra! hlt'
-    have := mul_pos (div_pos (sub_pos.2 hlt') h2) hpos
+  · intro h1
+    by_contra! hlt
+    have h2 : lam L 2 < lam (L + edgeMatrix s(i, j)) 2 := by
+      refine lt_of_le_of_ne ?_ (Ne.symm ?_)
+      · rw [edgeMatrix_mk]; exact lam_le_lam_add_vecMulVec hL.isHermitian _ one_le_two hn
+      · refine lam_add_edgeMatrix_ne hL hq i j (a := ⟨1, hn⟩) (fun k hk => ?_) hu one_le_two hn
+        rcases Nat.lt_or_ge (k : ℕ) 2 with h3 | h3
+        · have hk0 : (k : ℕ) = 0 := by
+            have : (k : ℕ) ≠ 1 := fun h => hk (Fin.ext h)
+            omega
+          simp only [hk0, zero_add]
+          exact h.1.ne
+        · exact ((h.2 (by omega)).trans_le (hge k h3)).ne'
+    have h3 := (hroot h2 fun h3 => hlt.trans (hd3 h3)).1 ⟨2, one_le_two, hn, rfl⟩
+    set d₂ := lam (L + edgeMatrix s(i, j)) 2
+    rw [hS] at h1 h3
+    have h4 : u ^ 2 / (d - lam L 2) < u ^ 2 / (d₂ - lam L 2) :=
+      div_lt_div_of_pos_left hu2 (sub_pos.2 h2) (by linarith)
+    have h5 : T d₂ ≤ T d := by
+      refine sum_le_sum fun m _ => ?_
+      split_ifs with hm
+      · have h6 := hge m hm
+        have h7 := hd3 (by omega)
+        exact div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (by linarith)
+      · exact le_rfl
     linarith
-  · intro hle
-    have := mul_nonpos_of_nonpos_of_nonneg (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hle) h2.le) hpos.le
-    linarith
+  · intro hdle
+    by_contra! hlt
+    -- `(x - λ₂) (S(x) - 1)`, for the sum `S` of (11), extends to `x = λ₂` with the value `u₂² > 0`
+    let g : ℝ → ℝ := fun x => u ^ 2 - (x - lam L 2) * (1 + T x)
+    have hgS {x : ℝ} (hx : lam L 2 < x) :
+        g x = (x - lam L 2) * (secularSum L q (edgeVector i j) x - 1) := by
+      have : x - lam L 2 ≠ 0 := (sub_pos.2 hx).ne'
+      rw [hS]
+      simp only [g]
+      field_simp
+      ring
+    have hT : ContinuousOn T (Set.Icc (lam L 2) d) := by
+      refine continuousOn_finsetSum _ fun m _ => ?_
+      split_ifs with hm
+      · refine continuousOn_const.div (continuousOn_const.sub continuousOn_id) fun x hx => ?_
+        exact (sub_pos.2 ((hx.2.trans_lt (hd3 (by omega))).trans_le (hge m hm))).ne'
+      · exact continuousOn_const
+    have hg : ContinuousOn g (Set.Icc (lam L 2) d) :=
+      continuousOn_const.sub ((continuousOn_id.sub continuousOn_const).mul (continuousOn_const.add hT))
+    have hg2 : g (lam L 2) = u ^ 2 := by simp [g]
+    have hgd : g d < 0 := by
+      rw [hgS hd2]; exact mul_neg_of_pos_of_neg (sub_pos.2 hd2) (sub_neg.2 hlt)
+    obtain ⟨x, hx, hgx⟩ := intermediate_value_Ioo' hd2.le hg ⟨hgd, by rwa [hg2]⟩
+    rw [hgS hx.1, mul_eq_zero, or_iff_right (sub_pos.2 hx.1).ne', sub_eq_zero] at hgx
+    obtain ⟨m, hm, hmn, hxm⟩ := (hroot hx.1 fun h3 => hx.2.trans (hd3 h3)).2 hgx
+    rcases Nat.lt_trichotomy m 2 with h2 | h2 | h2
+    · obtain rfl : m = 1 := by omega
+      rw [lam_one_eq_zero (posSemidef_add_edgeMatrix hL _) (add_edgeMatrix_mulVec_one hL1 _),
+        ← lam_one_eq_zero hL hL1] at hxm
+      linarith [hx.1, h.1]
+    · rw [h2] at hxm
+      linarith [hx.2]
+    · have h3 := lam_mono (posSemidef_add_edgeMatrix hL s(i, j)).isHermitian (j := 2) (k := m)
+        one_le_two h2.le hmn
+      linarith [hx.2]
 
 end Ghosh2006

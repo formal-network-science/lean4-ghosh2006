@@ -1,0 +1,70 @@
+# label	environment	proved	cited statements
+# The paper has no numbered theorem, no labelled proof, and no TeX source here: the rows are written by hand from the
+# text. The labels are the formalization's: `eq:N` for the display (N) or the problem (N), and otherwise the section
+# and the content of the claim (`intro` is the introduction before Section I.A). A claim that the paper derives, in its
+# text, from another claim or from a cited work has proved = 1 and names it; the others, asserted or left to the
+# reader, have proved = 0. `III.B.2:test` is the step "then d <= d_2" of Section III.B.2, and `eq:9:sharper` the first
+# line of the last display of that section. `III:run` is implicit in the statement of the heuristic.
+eq:1	claim	0
+intro:one	claim	0
+intro:psd	claim	0
+intro:monotone	claim	1	fiedler1973:3.2
+intro:connected	claim	1	fiedler1973:intro:zero
+intro:components	claim	0
+intro:cut	claim	1	fallat2003:density
+intro:chain	claim	0
+intro:mixing	claim	0
+eq:2:le	claim	1	intro:monotone
+eq:3	claim	0
+I.A:search	claim	0
+II:psd	claim	0
+II:courant	claim	1	horn1985:4.2,II:psd,intro:one
+II:concave	claim	1	II:courant,boyd2004:3.2.3
+eq:5	claim	1	eq:3
+eq:6	claim	0
+II:boolean	claim	1	eq:5
+II:not-boolean	claim	0
+II:concave-k	claim	1	luenberger1969:8.3.1,II:concave
+III:supergradient	claim	0
+III:supergradient:min	claim	0
+III:unique	claim	0
+III:analytic	claim	0
+III:dL	claim	0
+eq:7	claim	1	III:analytic,III:supergradient,III:dL
+III:greedy	claim	1	eq:7
+III:run	claim	0
+III:not-isolated	claim	0
+III:multiplicity	claim	1	bunch1978:1
+III.B.1:kernel	claim	0
+III.B.1:basis	claim	0
+III.B.1:edge	claim	1	III.B.1:basis
+III.B.1:last	claim	1	III.B.1:edge,intro:components
+eq:8	claim	1	III.B.2:test,eq:12
+eq:9	claim	1	eq:9:sharper
+eq:10	claim	1	III:supergradient
+III.B.2:interlacing	claim	1	bunch1978:1
+eq:11	claim	1	bunch1978:1,golub1973:5
+III.B.2:test	claim	1	eq:11,III.B.2:interlacing
+eq:12	claim	0
+III.B.2:increasing	claim	0
+eq:9:sharper	claim	1	eq:11,III.B.2:interlacing
+III.C:sides	claim	0
+eq:13:objective	claim	0
+eq:13	claim	1	eq:13:objective,horn1985:4.2
+eq:13:trivial	claim	0
+eq:14	claim	1	eq:5,eq:6
+V:substitution	claim	0
+V:cost	claim	1	eq:7
+V:removal	claim	0
+# The results of other works that the paper cites, named after the work; proved = 1 if the work gives a proof.
+horn1985:4.2	cited	1
+fiedler1973:3.2	cited	1
+fiedler1973:intro:zero	cited	1
+fallat2003:density	cited	1
+sun2006:1.1	cited	0
+boyd2004:3.2.3	cited	1
+luenberger1969:8.3.1	cited	1
+bunch1978:1	cited	0
+bunch1978:1:strict	cited	0
+golub1973:5	cited	1
+golub1973:secular	cited	1	golub1973:5

@@ -411,7 +411,7 @@ theorem greedy_components [Nontrivial V] {G : SimpleGraph V} {C E : Finset (Sym2
     0 < algebraicConnectivity (addEdges G E) ↔ Nat.card G.ConnectedComponent - 1 ≤ E.card := by
   sorry
 
-/-- The heuristic can add any number `k ≤ m_c` of edges. -/
+/-- **Section III** (`III:run`): the heuristic can add any number `k ≤ m_c` of edges. -/
 theorem exists_greedyRun [Nontrivial V] (G : SimpleGraph V) {C : Finset (Sym2 V)} {k : ℕ}
     (hk : k ≤ C.card) : ∃ E, GreedyRun G C E ∧ E ⊆ C ∧ E.card = k := by
   sorry

@@ -76,8 +76,12 @@ theorem componentVector_spec (G : SimpleGraph V) :
 
 /-- **Section III.B.1** (`III.B.1:edge`): if the graph is not connected, and is connected with all the
 candidate edges added, the edge that the heuristic chooses joins two components. The argument of the paper: a
-Fiedler vector is constant on the components, and is not a multiple of `1`. So its values differ at the ends of
-some candidate edge, or it would be constant on the connected graph with all the candidate edges. -/
+Fiedler vector is a linear combination of the vectors `v^q`, so it has the same value at two nodes of one component,
+and it is not a multiple of `1`.
+
+Departure from the paper: the paper concludes from some pair of nodes with different values, but the heuristic chooses
+among the candidate edges. If the values were the same at the ends of every candidate edge, the vector would be constant
+on the connected graph with all the candidate edges, that is, a multiple of `1`. -/
 theorem greedy_connects {G : SimpleGraph V} {R : Finset (Sym2 V)} (hG : ¬ G.Connected)
     (hR : (addEdges G R).Connected) {i j : V} (h : IsGreedyChoice G R s(i, j)) :
     ¬ G.Reachable i j := by
@@ -89,10 +93,14 @@ theorem greedy_connects {G : SimpleGraph V} {R : Finset (Sym2 V)} (hG : ¬ G.Con
   have hLv : laplacian G *ᵥ v = 0 := by
     have := hv.eigenvector
     rwa [← algebraicConnectivity, h0, zero_smul] at this
-  have hconst := (laplacian_mulVec_eq_zero_iff G v).1 hLv
+  have hvij : v i = v j := by
+    obtain ⟨w, hw⟩ := (componentVector_spec G).2.2 v hLv
+    rw [hw, hw]
+    refine finsum_congr fun c => ?_
+    rw [componentVector, componentVector, ConnectedComponent.sound hij]
   have hR0 (e : Sym2 V) (he : e ∈ R) : stretch v e = 0 := by
     have := hmax e he
-    rw [stretch_mk, hconst i j hij, sub_self, sq, mul_zero] at this
+    rw [stretch_mk, hvij, sub_self, sq, mul_zero] at this
     exact le_antisymm this (stretch_nonneg v e)
   have hLR : laplacian (addEdges G R) *ᵥ v = 0 := by
     rw [← (posSemidef_laplacian _).dotProduct_mulVec_zero_iff, star_trivial]

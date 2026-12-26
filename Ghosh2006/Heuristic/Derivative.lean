@@ -178,7 +178,7 @@ theorem hasDerivAt_lam_two (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : Isolate
   rw [one_mul, sub_eq_zero] at h0
   rwa [h0] at hd
 
-/-- `∂L(x)/∂x_l = a_l a_lᵀ`: the matrix `L(x)` for a new value of one weight. -/
+/-- **Section III** (`III:dL`): `∂L(x)/∂x_l = a_l a_lᵀ`, as the matrix `L(x)` for a new value of one weight. -/
 theorem weightedLaplacian_update (G : SimpleGraph V) {C : Finset (Sym2 V)} (x : C → ℝ) (l : C) (t : ℝ) :
     weightedLaplacian G C (Function.update x l t) =
       weightedLaplacian G C x + (t - x l) • edgeMatrix (l : Sym2 V) := by
@@ -213,10 +213,14 @@ theorem isGreedyChoice_iff {G : SimpleGraph V} (h : Isolated (laplacian G))
     IsGreedyChoice G R e ↔ e ∈ R ∧ ∀ e' ∈ R,
       deriv (fun t : ℝ => lam (laplacian G + t • edgeMatrix e') 2) 0 ≤
         deriv (fun t : ℝ => lam (laplacian G + t • edgeMatrix e) 2) 0 := by
+  -- equation (7) at `x = 0`, for the single candidate edge `e`
   have hd {v : V → ℝ} (hv : IsFiedlerVector (laplacian G) v) (e : Sym2 V) :
       deriv (fun t : ℝ => lam (laplacian G + t • edgeMatrix e) 2) 0 = stretch v e := by
-    rw [(hasDerivAt_lam_two (posSemidef_laplacian G) (laplacian_mulVec_one G) h hv
-      (isHermitian_edgeMatrix e) (edgeMatrix_mulVec_one e)).deriv, trace_edgeMatrix_mul]
+    have h0 : weightedLaplacian G {e} 0 = laplacian G := by simp [weightedLaplacian]
+    have h1 := (partial_derivative G (C := {e}) (x := 0) (fun _ => le_rfl) (by rwa [h0])).2 v (by rwa [h0])
+      ⟨e, mem_singleton_self e⟩
+    simp only [weightedLaplacian_update, h0, Pi.zero_apply, sub_zero] at h1
+    exact h1.deriv
   refine and_congr_right fun _ => ⟨fun ⟨v, hv, hmax⟩ e' he' => ?_, fun hmax => ?_⟩
   · rw [hd hv, hd hv]; exact hmax e' he'
   · have := h.nontrivial (posSemidef_laplacian G) (laplacian_mulVec_one G)
