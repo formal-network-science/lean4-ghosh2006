@@ -127,7 +127,8 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-manif
 ## Related work and credits
 
 - Mosk-Aoyama (2008) proved that the problem is NP-hard. Kolla and others (2010), and later works, gave algorithms with
-  guarantees that solve the relaxation or a relative of it. No guarantee for the greedy heuristic was found.
+  guarantees that solve the relaxation or a relative of it. No bound on how far the greedy heuristic can be from the
+  optimal value of `λ₂` was found.
 - Maas (1987), which the paper does not mention, introduced the choice of one edge by the Fiedler vector, with a lower
   bound that is at least (8). The library has a simpler one that is also at least (8), [`lower_bound_sharper`](Ghosh2006/Heuristic/Bounds.lean#L334).
 - No other formalization of the paper was found. The full account, with sources, is in

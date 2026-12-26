@@ -437,7 +437,11 @@ On the heuristic:
   <https://doi.org/10.1016/j.endm.2016.10.004>, remark that the heuristic "does not guarantee an increase in the
   value of the algebraic connectivity" (the wording of their abstract for the workshop CTW 2016). This is so when
   `λ₂ > 0` is not isolated; E3 says after how many edges it does.
-- No bound on the ratio between the value that the heuristic reaches and the optimal value was found.
+- Z. He, "Optimization of convergence rate via algebraic connectivity", preprint of 2019,
+  <https://arxiv.org/abs/1912.06536>, proves a bound for the heuristic with respect to the function
+  `vᵀ M v - θ vᵀ M² v` of the Laplacian matrix `M` of the added edges, an approximation of the increase of `λ₂`, under a
+  condition on `θ` and `k` (Theorem 1). It is not a bound for `λ₂` itself.
+- No bound on the ratio between the value of `λ₂` that the heuristic reaches and the optimal value was found.
 
 On one more edge:
 
@@ -446,6 +450,10 @@ On one more edge:
   bound the smallest eigenvalue after a rank-one modification in terms of the gap to the next one (read in the
   abstract, and as a later paper restates the analogue for the largest eigenvalue). On the vectors orthogonal to `1`,
   a bound of this form is that of Maas with the best `ε`.
+- Y. Kim, "Bisection algorithm of increasing algebraic connectivity by adding an edge", IEEE Transactions on Automatic
+  Control 55 (2010), 170–174, <https://doi.org/10.1109/TAC.2009.2033763>, finds by bisection the edge whose addition
+  or removal changes `λ₂` the most, at a cost that is close in practice to that of the greedy choice (read in the
+  abstract).
 - S. Kirkland, C. S. Oliveira and C. M. Justel, "On algebraic connectivity augmentation", Linear Algebra and its
   Applications 435 (2011), 2347–2356, <https://doi.org/10.1016/j.laa.2010.06.044>, add a graph `H` that is connected on
   its nodes: `λ₂` stays the same exactly when some Fiedler vector is constant on them. This is the case of
@@ -473,7 +481,7 @@ On one more edge:
 
 - *A guarantee for the heuristic.* How small can the value of the greedy heuristic be compared with the optimal
   value, in terms of `n`, `k` or the relaxation, for a connected base graph or for a given rule for the ties?
-  Nothing was found on it (Section 10). Without such a restriction the ratio is not bounded by a constant: from the
+  No answer for `λ₂` itself was found (Section 10). Without such a restriction the ratio is not bounded by a constant: from the
   graph without edges, with every pair a candidate and `k = n - 1`, every spanning tree is the result of a run, so
   that a run can end with the path, of value `2 (1 - cos (π / n))`, where the star has the value `1`. The bounds (8)
   and (9) compare the candidates for one step only through `(v_i - v_j)²`, and the lower bound is weak when
