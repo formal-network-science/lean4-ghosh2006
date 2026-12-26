@@ -42,7 +42,7 @@ decreasing order, from the index `0`, so that `λ_k` has the index `n - k`. The 
 not symmetric or `k` is out of range. -/
 noncomputable def lam (M : Matrix V V ℝ) (k : ℕ) : ℝ :=
   if h : M.IsHermitian ∧ 1 ≤ k ∧ k ≤ Fintype.card V then
-    h.1.eigenvalues₀ ⟨Fintype.card V - k, by omega⟩
+    h.1.eigenvalues₀ ⟨Fintype.card V - k, Nat.sub_lt (h.2.1.trans h.2.2) h.2.1⟩
   else 0
 
 /-- `λ₂(M)` is isolated: `λ₁ < λ₂ < λ₃`. With two rows there is no `λ₃`, and it means `λ₁ < λ₂`. -/
