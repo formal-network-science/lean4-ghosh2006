@@ -95,6 +95,19 @@ theorem explicit_spectrum {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} (hM : M.IsH
   · simp only [q, smul_dotProduct, smul_eq_mul, mul_pow, inv_pow, Real.sq_sqrt (hw0 _).le]
     rw [div_eq_inv_mul]
 
+/-- The sum of the secular equation (11) from the orthogonal basis of `explicit_spectrum`. -/
+theorem explicit_secularSum {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} {w : Fin n → Fin n → ℝ} {μ : Fin n → ℝ}
+    {q : Fin (Fintype.card (Fin n)) → Fin n → ℝ} (hlam : ∀ i : Fin n, lam M (i + 1) = μ i)
+    (hq : ∀ (i : Fin (Fintype.card (Fin n))) (x : Fin n → ℝ), (q i ⬝ᵥ x) ^ 2 =
+      (w (i.cast (Fintype.card_fin n)) ⬝ᵥ x) ^ 2 /
+        (w (i.cast (Fintype.card_fin n)) ⬝ᵥ w (i.cast (Fintype.card_fin n)))) (a : Fin n → ℝ) (d : ℝ) :
+    secularSum M q a d =
+      ∑ m : Fin n, if 0 < (m : ℕ) then (w m ⬝ᵥ a) ^ 2 / (w m ⬝ᵥ w m) / (d - μ m) else 0 := by
+  rw [secularSum, ← (finCongr (Fintype.card_fin n)).symm.sum_comp]
+  refine sum_congr rfl fun m _ => ?_
+  rw [hq, ← hlam m]
+  rfl
+
 theorem laplacian_bot : laplacian (⊥ : SimpleGraph V) = 0 := by
   classical
   rw [(equation1 (⊥ : SimpleGraph V)).2.1]

@@ -233,12 +233,6 @@ theorem lam_two_add_edgeMatrix_le (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0) (h : 
 
 /-! ### The bounds for graphs -/
 
-theorem laplacian_addEdges_singleton {G : SimpleGraph V} {i j : V} (hij : i ≠ j) (hadj : ¬ G.Adj i j) :
-    laplacian (addEdges G {s(i, j)}) = laplacian G + edgeMatrix s(i, j) := by
-  rw [laplacian_addEdges fun l hl => ?_, sum_singleton]
-  rw [mem_singleton.1 hl]
-  exact ⟨by simpa using hij, by simpa using hadj⟩
-
 omit [DecidableEq V] in
 /-- A connected graph with two nodes that are not adjacent has at least three nodes. -/
 theorem three_le_card {G : SimpleGraph V} (hG : G.Connected) {i j : V} (hij : i ≠ j)

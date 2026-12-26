@@ -166,6 +166,12 @@ theorem laplacian_addEdges {G : SimpleGraph V} {E : Finset (Sym2 V)} (hE : IsCan
     exact or_congr_right ⟨fun h => h.1, fun h => ⟨h, (hE l h).1⟩⟩
   rw [(equation1 (addEdges G E)).2.1, (equation1 G).2.1, hedge, sum_union hdisj]
 
+theorem laplacian_addEdges_singleton {G : SimpleGraph V} {i j : V} (hij : i ≠ j) (hadj : ¬ G.Adj i j) :
+    laplacian (addEdges G {s(i, j)}) = laplacian G + edgeMatrix s(i, j) := by
+  rw [laplacian_addEdges fun l hl => ?_, sum_singleton]
+  rw [mem_singleton.1 hl]
+  exact ⟨by simpa using hij, by simpa using hadj⟩
+
 omit [Fintype V] in
 /-- The pairs of `E` that are new edges for `G` give the same graph as `E`. -/
 theorem exists_isCandidateSet_addEdges (G : SimpleGraph V) (E : Finset (Sym2 V)) :
@@ -185,6 +191,11 @@ omit [Fintype V] [DecidableEq V] in
 theorem addEdges_mono (G : SimpleGraph V) {E E' : Finset (Sym2 V)} (h : E ⊆ E') :
     addEdges G E ≤ addEdges G E' :=
   sup_le_sup_left (fromEdgeSet_mono (by exact_mod_cast h)) _
+
+omit [Fintype V] in
+theorem addEdges_addEdges (G : SimpleGraph V) (E E' : Finset (Sym2 V)) :
+    addEdges (addEdges G E) E' = addEdges G (E ∪ E') := by
+  rw [addEdges, addEdges, addEdges, sup_assoc, coe_union, ← fromEdgeSet_union]
 
 omit [Fintype V] in
 theorem addEdges_insert (G : SimpleGraph V) (E : Finset (Sym2 V)) (e : Sym2 V) :
