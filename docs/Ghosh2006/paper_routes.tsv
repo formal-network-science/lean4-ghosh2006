@@ -4,7 +4,8 @@
 # and the content of the claim (`intro` is the introduction before Section I.A). A claim that the paper derives, in its
 # text, from another claim or from a cited work has proved = 1 and names it; the others, asserted or left to the
 # reader, have proved = 0. `III.B.2:test` is the step "then d <= d_2" of Section III.B.2, and `eq:9:sharper` the first
-# line of the last display of that section. `III:run` is implicit in the statement of the heuristic. For (11) the
+# line of the last display of that section. `III:run` is implicit in the statement of the heuristic,
+# and `III:multiplicity:greedy` is the sentence on the multiplicity read for the edges that the heuristic adds. For (11) the
 # paper cites Golub (1973) and Bunch, Nielsen and Sorensen (1978), Section 3, p. 33, which states the same equation; the
 # first is the one that the formalization proves. "By eigenvalue interlacing" (Section III.B.2) names no source:
 # bunch1978:1 is the source of the paper for it, cited just before. The introduction asserts the mixing rate without a
@@ -39,6 +40,7 @@ III:greedy	claim	1	eq:7
 III:run	claim	0
 III:not-isolated	claim	0
 III:multiplicity	claim	1	bunch1978:1
+III:multiplicity:greedy	claim	0
 III.B.1:kernel	claim	0
 III.B.1:basis	claim	1	intro:components
 III.B.1:edge	claim	1	III.B.1:basis

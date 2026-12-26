@@ -44,8 +44,14 @@ DOCS = ['README.md',
         'docs/Ghosh2006/CREDITS.md',
         'Ghosh2006/Basic/README.md',
         'Ghosh2006/External/README.md',
-        'Ghosh2006/External/Chakrabarti2008/README.md',
-        'Ghosh2006/External/Kleinberg1999/README.md']
+        'Ghosh2006/External/BoydVandenberghe2004/README.md',
+        'Ghosh2006/External/BunchNielsenSorensen1978/README.md',
+        'Ghosh2006/External/FallatKirklandPati2003/README.md',
+        'Ghosh2006/External/Fiedler1973/README.md',
+        'Ghosh2006/External/Golub1973/README.md',
+        'Ghosh2006/External/HornJohnson1985/README.md',
+        'Ghosh2006/External/Luenberger1969/README.md',
+        'Ghosh2006/External/SunBoydXiaoDiaconis2006/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = []

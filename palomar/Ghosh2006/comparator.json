@@ -28,6 +28,7 @@
     "Ghosh2006Challenge.not_isolated_fails",
     "Ghosh2006Challenge.algebraicConnectivity_addEdges_singleton",
     "Ghosh2006Challenge.least_edges_to_increase",
+    "Ghosh2006Challenge.greedy_multiplicity",
     "Ghosh2006Challenge.multiplicity_edges_not_enough",
     "Ghosh2006Challenge.greedy_connects_fails",
     "Ghosh2006Challenge.greedy_connects",

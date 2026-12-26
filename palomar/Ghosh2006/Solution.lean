@@ -226,6 +226,14 @@ theorem least_edges_to_increase [Nontrivial V] {G : SimpleGraph V} (hG : G.Conne
       algebraicConnectivity G < algebraicConnectivity (addEdges G E)) :=
   Ghosh2006.least_edges_to_increase hG
 
+/-- **Section III** (`III:multiplicity:greedy`): if `λ₂ > 0` has multiplicity `r`, and adding all the candidate edges
+increases `λ₂`, then `λ₂` increases from its value with the edge number `r` that the heuristic adds. -/
+theorem greedy_multiplicity [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {C E : Finset (Sym2 V)}
+    (hC : IsCandidateSet G C) (hinc : algebraicConnectivity G < algebraicConnectivity (addEdges G C))
+    (hE : GreedyRun G C E) : algebraicConnectivity G < algebraicConnectivity (addEdges G E) ↔
+      eigenMultiplicity (laplacian G) (algebraicConnectivity G) ≤ E.card :=
+  Ghosh2006.greedy_multiplicity hG hC hinc hE
+
 /-- **Section III** (`III:multiplicity:any`): if `λ₂ > 0` has multiplicity `r`, not every choice of `r` new
 edges increases `λ₂`. -/
 theorem multiplicity_edges_not_enough :

@@ -202,8 +202,9 @@ theorem least_edges_to_increase [Nontrivial V] {G : SimpleGraph V} (hG : G.Conne
     exact hv.ne_zero h1
 
 /-- Which sets of new edges increase `λ₂` (`III:multiplicity:iff`): those for which no Fiedler vector has the same
-value at the ends of every edge. It is not in the paper, whose count of edges follows from it when the edges are in
-general position: an eigenspace of dimension `r` has a vector that satisfies `r - 1` such linear conditions. -/
+value at the ends of every edge. It is not in the paper, whose count of edges is explained by it: the condition of each
+edge on the Fiedler vectors is a linear equation, and `r - 1` equations have a common solution on an eigenspace of
+dimension `r`. -/
 theorem algebraicConnectivity_lt_addEdges_iff [Nontrivial V] {G : SimpleGraph V} {E : Finset (Sym2 V)}
     (hE : IsCandidateSet G E) : algebraicConnectivity G < algebraicConnectivity (addEdges G E) ↔
       ∀ v, IsFiedlerVector (laplacian G) v → ∃ e ∈ E, stretch v e ≠ 0 := by
@@ -238,5 +239,80 @@ theorem algebraicConnectivity_lt_addEdges_iff [Nontrivial V] {G : SimpleGraph V}
     rw [hNw, sub_eq_zero] at h4
     obtain ⟨e, he, hne⟩ := h w ⟨hw.unit, hw.orthogonal, h4⟩
     exact hne ((sum_eq_zero_iff_of_nonneg fun e _ => stretch_nonneg w e).1 (by linarith) e he)
+
+/-- **Section III** (`III:multiplicity:greedy`): if `λ₂ > 0` has multiplicity `r`, and adding all the candidate edges
+increases `λ₂`, then `λ₂` increases from its value with the edge number `r` that the heuristic adds. As long as `λ₂`
+has not changed, some candidate edge has `(v_i - v_j)² > 0`, and each edge of the heuristic lowers the multiplicity by
+one. -/
+theorem greedy_multiplicity [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {C E : Finset (Sym2 V)}
+    (hC : IsCandidateSet G C) (hinc : algebraicConnectivity G < algebraicConnectivity (addEdges G C))
+    (hE : GreedyRun G C E) : algebraicConnectivity G < algebraicConnectivity (addEdges G E) ↔
+      eigenMultiplicity (laplacian G) (algebraicConnectivity G) ≤ E.card := by
+  set μ := algebraicConnectivity G with hμ
+  have hpos : 0 < μ := (algebraicConnectivity_pos_iff G).2 hG
+  -- a number between `0` and `λ₂` is not an eigenvalue
+  have hzero (H : SimpleGraph V) (h : μ < algebraicConnectivity H) : eigenMultiplicity (laplacian H) μ = 0 := by
+    rw [eigenMultiplicity, Submodule.finrank_eq_zero, Submodule.eq_bot_iff]
+    intro w hw
+    rw [mem_eigenspace_iff] at hw
+    by_contra h0
+    have h1 := lam_two_mul_le (posSemidef_laplacian H) (laplacian_mulVec_one H)
+      (orthogonal_one_of_eigenvector (isHermitian_laplacian H) (laplacian_mulVec_one H) hpos.ne' hw)
+    rw [hw, dotProduct_smul, smul_eq_mul] at h1
+    exact h.not_ge (le_of_mul_le_mul_right h1 (dotProduct_self_pos h0))
+  have key : E ⊆ C ∧ (μ < algebraicConnectivity (addEdges G E) ∧ eigenMultiplicity (laplacian G) μ ≤ E.card ∨
+      algebraicConnectivity (addEdges G E) = μ ∧
+        eigenMultiplicity (laplacian (addEdges G E)) μ + E.card = eigenMultiplicity (laplacian G) μ) := by
+    induction hE with
+    | start => exact ⟨empty_subset _, Or.inr (by simp [addEdges, hμ])⟩
+    | @step E e _ he ih =>
+      obtain ⟨hEC, ih⟩ := ih
+      have heR := mem_sdiff.1 he.1
+      have hmono : algebraicConnectivity (addEdges G E) ≤ algebraicConnectivity (addEdges G (insert e E)) :=
+        algebraicConnectivity_mono (addEdges_mono G (subset_insert e E))
+      refine ⟨insert_subset heR.1 hEC, ?_⟩
+      rw [card_insert_of_notMem heR.2]
+      rcases ih with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨h1.trans_le hmono, by omega⟩
+      obtain ⟨-, v, hv, hmax⟩ := he
+      have hvL : laplacian (addEdges G E) *ᵥ v = μ • v := by
+        rw [hv.eigenvector, ← algebraicConnectivity, h1]
+      have hE' := isCandidateSet_mono hC hEC
+      have hne : stretch v e ≠ 0 := by
+        intro h0
+        -- otherwise the form of `L` with all the candidate edges is `μ` at `v`
+        have h3 := lam_two_mul_le (posSemidef_laplacian (addEdges G C)) (laplacian_mulVec_one _) hv.orthogonal
+        have h4 : v ⬝ᵥ laplacian (addEdges G C) *ᵥ v = μ := by
+          have h5 := congrArg (v ⬝ᵥ ·) hvL
+          simp only [laplacian_addEdges hE', add_mulVec, dotProduct_add, dotProduct_smul, hv.unit, smul_eq_mul,
+            mul_one] at h5
+          rw [laplacian_addEdges hC, ← sum_sdiff hEC, add_mulVec, dotProduct_add, add_mulVec, dotProduct_add,
+            sum_mulVec, dotProduct_sum, sum_eq_zero fun l hl => ?_, zero_add, h5]
+          rw [quad_edgeMatrix]
+          exact le_antisymm ((hmax l hl).trans_eq h0) (stretch_nonneg v l)
+        rw [hv.unit, mul_one, h4] at h3
+        exact hinc.not_ge h3
+      have h5 : eigenMultiplicity (laplacian (addEdges G (insert e E))) μ + 1 =
+          eigenMultiplicity (laplacian (addEdges G E)) μ := by
+        rw [laplacian_addEdges (isCandidateSet_mono hC (insert_subset heR.1 hEC)), sum_insert heR.2,
+          add_comm (edgeMatrix e), ← add_assoc, ← laplacian_addEdges hE']
+        induction e with | _ i j
+        refine eigenMultiplicity_add_edgeMatrix (isHermitian_laplacian _) hvL fun h6 => hne ?_
+        rw [stretch_mk, h6, sub_self, sq, mul_zero]
+      rcases hmono.eq_or_lt with h6 | h6
+      · exact Or.inr ⟨h6.symm.trans h1, by omega⟩
+      · rw [h1] at h6
+        have := hzero _ h6
+        exact Or.inl ⟨h6, by omega⟩
+  rcases key.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact ⟨fun _ => h2, fun _ => h1⟩
+  · refine ⟨fun h => absurd h1 h.ne', fun h => ?_⟩
+    obtain ⟨v, hv⟩ := exists_isFiedlerVector (posSemidef_laplacian (addEdges G E)) (laplacian_mulVec_one _)
+    have h3 : eigenMultiplicity (laplacian (addEdges G E)) μ = 0 := by omega
+    rw [eigenMultiplicity, Submodule.finrank_eq_zero] at h3
+    have h4 : v ∈ Module.End.eigenspace (toLin' (laplacian (addEdges G E))) μ := by
+      rw [mem_eigenspace_iff, hv.eigenvector, ← algebraicConnectivity, h1]
+    rw [h3, Submodule.mem_bot] at h4
+    exact absurd h4 hv.ne_zero
 
 end Ghosh2006

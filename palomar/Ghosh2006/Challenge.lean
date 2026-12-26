@@ -26,8 +26,8 @@ printed one: the inequality of the supergradient "for any symmetric matrix `Y`",
 increase `λ₂` when `λ₂` is not isolated, the claim that the greedy heuristic always joins two components of a
 graph that is not connected, and, in the proof of the bounds (8) and (9), the strict interlacing of the
 eigenvalues and the claim that the eigenvalues other than `0` are the roots of the secular equation (11). The
-claim that "exactly `r` edges need to be added" holds for the least number of edges, not for any `r`
-edges. -/
+claim that "exactly `r` edges need to be added" holds for the least number of edges and for the edges that the
+heuristic adds, not for any `r` edges. -/
 
 -- BEGIN SHARED DEFINITIONS
 @[expose] public section
@@ -385,6 +385,14 @@ theorem least_edges_to_increase [Nontrivial V] {G : SimpleGraph V} (hG : G.Conne
     (G ≠ ⊤ → ∃ E, IsCandidateSet G E ∧
       E.card = eigenMultiplicity (laplacian G) (algebraicConnectivity G) ∧
       algebraicConnectivity G < algebraicConnectivity (addEdges G E)) := by
+  sorry
+
+/-- **Section III** (`III:multiplicity:greedy`): if `λ₂ > 0` has multiplicity `r`, and adding all the candidate edges
+increases `λ₂`, then `λ₂` increases from its value with the edge number `r` that the heuristic adds. -/
+theorem greedy_multiplicity [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {C E : Finset (Sym2 V)}
+    (hC : IsCandidateSet G C) (hinc : algebraicConnectivity G < algebraicConnectivity (addEdges G C))
+    (hE : GreedyRun G C E) : algebraicConnectivity G < algebraicConnectivity (addEdges G E) ↔
+      eigenMultiplicity (laplacian G) (algebraicConnectivity G) ≤ E.card := by
   sorry
 
 /-- **Section III** (`III:multiplicity:any`): if `λ₂ > 0` has multiplicity `r`, not every choice of `r` new
