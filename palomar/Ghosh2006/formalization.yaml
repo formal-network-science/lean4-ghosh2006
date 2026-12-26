@@ -420,7 +420,7 @@ alignment:
       lean: "Ghosh2006Challenge.secular_equation"
       module: "Ghosh2006.Challenge"
       status: "proved, corrected"
-      note: "the eigenvalues of L + a aᵀ that are not eigenvalues of L are the roots of (11) (E6)"
+      note: "a number that is not an eigenvalue of L is an eigenvalue of L + a aᵀ exactly when it is a root of (11) (E6)"
     - source: "Section III.D, problem (13), p. 6609"
       lean: "Ghosh2006Challenge.linear_embedding"
       module: "Ghosh2006.Challenge"

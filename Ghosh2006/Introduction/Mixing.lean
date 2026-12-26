@@ -36,9 +36,9 @@ theorem distributionAt_spec (G : SimpleGraph V) {p : V → ℝ} (hp : IsDistribu
 /-- **Section I** (`intro:mixing`): the mixing rate of the continuous-time Markov chain with unit rates on the
 edges is `λ₂`: it is the largest `r` such that the distance to the uniform distribution at time `t` is at most
 `C e^{-rt}`, with one constant `C` for all initial distributions. For `r = λ₂` one can take `C = √n / 2`. The paper
-asserts it without a citation. The definition of the rate and the bound are those of Sun, Boyd, Xiao and Diaconis
-(2006), Section 1.1. The rate is not larger than `λ₂`, since for a Fiedler vector `v` the distribution `(1 + v) / n`
-has at time `t` the distance `e^{-λ₂t}` times that at time `0`. -/
+asserts it without a citation. The bound is that of Sun, Boyd, Xiao and Diaconis (2006), Section 1.1; the definition of
+the rate as the largest one is the formalization's. The rate is not larger than `λ₂`, since
+for a Fiedler vector `v` the distribution `(1 + v) / n` has at time `t` the distance `e^{-λ₂t}` times that at time `0`. -/
 theorem mixing_rate [Nontrivial V] (G : SimpleGraph V) :
     IsGreatest {r : ℝ | ∃ C, ∀ p, IsDistribution p → ∀ t ≥ 0,
         distanceToUniform (distributionAt G p t) ≤ C * Real.exp (-(r * t))}

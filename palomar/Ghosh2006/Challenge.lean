@@ -507,9 +507,9 @@ theorem secular_roots_fails :
       secularSum (laplacian G) q (edgeVector i j) (lam (laplacian G + edgeMatrix s(i, j)) 2) ≠ 1 := by
   sorry
 
-/-- **Equation (11)** (`eq:11`): the eigenvalues of `L + a aᵀ` that are not eigenvalues of `L = Q Λ Qᵀ` are the
-roots of the secular equation `∑_{i ≥ 2} u_i² / (d - λ_i) = 1`, where `u = Qᵀa`. If the eigenvalues of `L` are
-distinct and `u₂, …, u_n` are not `0`, these are the eigenvalues `d₂, …, d_n`. -/
+/-- **Equation (11)** (`eq:11`): a number that is not an eigenvalue of `L = Q Λ Qᵀ` is an eigenvalue of
+`L + a aᵀ` exactly when it is a root of the secular equation `∑_{i ≥ 2} u_i² / (d - λ_i) = 1`, where `u = Qᵀa`. If the
+eigenvalues of `L` are distinct and `u₂, …, u_n` are not `0`, the roots are the eigenvalues `d₂, …, d_n`. -/
 theorem secular_equation {L : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0)
     (h12 : lam L 1 < lam L 2) {q : Fin (Fintype.card V) → V → ℝ} (hq : IsEigenbasis L q) (i j : V)
     (d : ℝ) :

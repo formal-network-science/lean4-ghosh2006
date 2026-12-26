@@ -45,12 +45,12 @@ theorem that refutes the printed one. The numerical examples are not formalized.
 | §II | [`concaveOn_relaxedValue`](Ghosh2006/Relaxation/Relaxation.lean#L150) | the value of the relaxation is a concave function of `k` |
 | (7) | [`partial_derivative`](Ghosh2006/Heuristic/Derivative.lean#L195) | if `λ₂` is isolated, it is an analytic function of the weights of the edges, with the partial derivatives `(v_i - v_j)²` |
 | §III | [`isGreedyChoice_iff`](Ghosh2006/Heuristic/Derivative.lean#L211) | the heuristic chooses the edge with the largest increase of `λ₂` to first order |
-| §III | [`least_edges_to_increase`](Ghosh2006/Heuristic/Multiplicity.lean#L174), [`greedy_multiplicity`](Ghosh2006/Heuristic/Multiplicity.lean#L247) | if `λ₂ > 0` has multiplicity `r`, then `r` is the least number of new edges that increase it, and the number that the heuristic needs |
+| §III | [`least_edges_to_increase`](Ghosh2006/Heuristic/Multiplicity.lean#L174), [`greedy_multiplicity`](Ghosh2006/Heuristic/Multiplicity.lean#L247) | if `λ₂ > 0` has multiplicity `r` and the graph is not complete, then `r` is the least number of new edges that increase it, and the number that the heuristic needs if all the candidates together increase it |
 | §III.B.1 | [`greedy_connects`](Ghosh2006/Heuristic/Components.lean#L95), [`greedy_components`](Ghosh2006/Heuristic/Components.lean#L179) | on a graph with `r` components, the heuristic joins two components at each step, and connects the graph with the edge number `r - 1`, if the candidates can connect it |
 | (8) | [`lower_bound`](Ghosh2006/Heuristic/Bounds.lean#L266) | `λ₂(L + a aᵀ) ≥ λ₂ + (v_i - v_j)² / (6 / (λ₃ - λ₂) + 3/2)`, if `λ₂` is isolated |
 | (9) | [`upper_bound`](Ghosh2006/Heuristic/Bounds.lean#L277) | `λ₂(L + a aᵀ) ≤ λ₂ + (v_i - v_j)² / (1 + (2 - (v_i - v_j)²) / (λ_n - λ₂))`, if `λ₂` is isolated |
 | (10) | [`weak_upper_bound`](Ghosh2006/Heuristic/Bounds.lean#L287) | `λ₂(L + a aᵀ) ≤ λ₂ + (v_i - v_j)²` |
-| (11) | [`secular_equation`](Ghosh2006/Heuristic/Secular.lean#L218) | the eigenvalues of `L + a aᵀ` that are not eigenvalues of `L` are the roots of the secular equation |
+| (11) | [`secular_equation`](Ghosh2006/Heuristic/Secular.lean#L218) | a number that is not an eigenvalue of `L` is an eigenvalue of `L + a aᵀ` exactly when it is a root of the secular equation |
 | (13) | [`linear_embedding`](Ghosh2006/Heuristic/Embedding.lean#L48) | the least sum of squares of the lengths of the edges in an embedding in the line is `λ₂` |
 | (14) | [`budget_relaxation`](Ghosh2006/Extensions.lean#L26) | the relaxation of the problem with costs |
 
@@ -128,8 +128,8 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain), [`lake-manif
 
 - Mosk-Aoyama (2008) proved that the problem is NP-hard. Kolla and others (2010), and later works, gave algorithms with
   guarantees that solve the relaxation or a relative of it. No guarantee for the greedy heuristic was found.
-- Ipsen and Nadler (2009) have a sharp form of the lower bound (8). The library has a simpler one that is also larger
-  than (8), [`lower_bound_sharper`](Ghosh2006/Heuristic/Bounds.lean#L334).
+- Maas (1987), which the paper does not mention, introduced the choice of one edge by the Fiedler vector, with a lower
+  bound that is at least (8). The library has a simpler one that is also at least (8), [`lower_bound_sharper`](Ghosh2006/Heuristic/Bounds.lean#L334).
 - No other formalization of the paper was found. The full account, with sources, is in
   [`REPORT.md`](docs/Ghosh2006/REPORT.md), Section 10; what could come next is in its Section 11.
 - Written by Claude Code (Claude Opus 5.6) with the

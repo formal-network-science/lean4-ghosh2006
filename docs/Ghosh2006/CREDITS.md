@@ -33,7 +33,9 @@ How it was made:
 - A fourth sub-agent searched the literature for the account in Section 10 of the report.
 - The main session wrote the report, the README and the metadata of the submission, and ran the audit of the
   axioms, the route check and Comparator.
-- A fifth sub-agent checked the report and the README against the paper, the Lean code and the literature.
+- A fifth sub-agent checked the report and the README against the paper, the Lean code and the literature. It confirmed
+  the findings. Its corrections concerned the credit to Maas (1987), the general form of the secular equation, and the
+  account of later work.
 
 Figures, from the start (2026-12-26 08:24 PST) to the commit that completes [`REPORT.md`](REPORT.md) (2026-12-26
 09:29 PST):

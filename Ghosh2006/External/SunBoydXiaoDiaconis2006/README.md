@@ -9,5 +9,6 @@ paper's reference [SBXD], cited for related work.
 | [`External.SunBoydXiaoDiaconis2006.totalVariation_le`](MixingRate.lean#L86) | Section 1.1 | for the process `π' = -Lπ` with a symmetric matrix `L` with `L 1 = 0`, the total variation distance of `π(t)` from the uniform distribution is at most `(1/2) √n e^{-λ₂t}` | the formalization's: `‖e^{-tL} z‖ ≤ e^{-λ₂t} ‖z‖` for `z` orthogonal to `1` ([`External.SunBoydXiaoDiaconis2006.heat_sq_le`](MixingRate.lean#L45)), and the inequality of Cauchy and Schwarz |
 
 - The source states the bound without a proof.
-- The paper says, without a citation, that the mixing rate of the chain with unit rates is `λ₂`. The definition of the
-  mixing rate and the bound are those of this source; that no larger rate is possible is proved in [`mixing_rate`](../../Introduction/Mixing.lean#L42).
+- The paper says, without a citation, that the mixing rate of the chain with unit rates is `λ₂`. The bound is that
+  of this source, and the definition of the mixing rate as the largest one is the formalization's. That no larger rate is
+  possible is proved in [`mixing_rate`](../../Introduction/Mixing.lean#L42).
