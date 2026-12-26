@@ -157,6 +157,20 @@ theorem continuousWithinAt_lam (hA : A.IsHermitian) (h1 : 1 ≤ k) (hk : k ≤ F
 
 /-! ### Eigenvalue decompositions -/
 
+/-- The expansion of vectors in an orthonormal basis. -/
+theorem expansion_of_orthonormal {q : Fin (Fintype.card V) → V → ℝ}
+    (hq : ∀ i j, q i ⬝ᵥ q j = if i = j then 1 else 0) (x y : V → ℝ) :
+    x ⬝ᵥ y = ∑ i, (q i ⬝ᵥ x) * (q i ⬝ᵥ y) := by
+  let Q : Matrix (Fin (Fintype.card V)) V ℝ := Matrix.of q
+  have h1 : Q * Qᵀ = 1 := by
+    ext i j
+    exact (hq i j).trans (Matrix.one_apply ..).symm
+  have h2 : Qᵀ * Q = 1 := (Matrix.mul_eq_one_comm_of_equiv (Fintype.equivFin V).symm).1 h1
+  calc x ⬝ᵥ y = x ⬝ᵥ (Qᵀ * Q) *ᵥ y := by rw [h2, one_mulVec]
+    _ = (Q *ᵥ x) ⬝ᵥ (Q *ᵥ y) := by
+        rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, transpose_transpose]
+    _ = _ := rfl
+
 /-- A symmetric matrix has an eigenvalue decomposition. -/
 theorem exists_isEigenbasis (hM : M.IsHermitian) : ∃ q, IsEigenbasis M q := by
   let e : Fin (Fintype.card V) ≃ V := Fin.revPerm.trans hM.rank.symm
@@ -181,16 +195,8 @@ namespace IsEigenbasis
 variable {q : Fin (Fintype.card V) → V → ℝ} (hq : IsEigenbasis M q)
 include hq
 
-theorem expansion (x y : V → ℝ) : x ⬝ᵥ y = ∑ i, (q i ⬝ᵥ x) * (q i ⬝ᵥ y) := by
-  let Q : Matrix (Fin (Fintype.card V)) V ℝ := Matrix.of q
-  have h1 : Q * Qᵀ = 1 := by
-    ext i j
-    exact (hq.orthonormal i j).trans (Matrix.one_apply ..).symm
-  have h2 : Qᵀ * Q = 1 := (Matrix.mul_eq_one_comm_of_equiv (Fintype.equivFin V).symm).1 h1
-  calc x ⬝ᵥ y = x ⬝ᵥ (Qᵀ * Q) *ᵥ y := by rw [h2, one_mulVec]
-    _ = (Q *ᵥ x) ⬝ᵥ (Q *ᵥ y) := by
-        rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, transpose_transpose]
-    _ = _ := rfl
+theorem expansion (x y : V → ℝ) : x ⬝ᵥ y = ∑ i, (q i ⬝ᵥ x) * (q i ⬝ᵥ y) :=
+  expansion_of_orthonormal hq.orthonormal x y
 
 theorem dotProduct_mulVec_basis (hM : M.IsHermitian) (i : Fin (Fintype.card V)) (x : V → ℝ) :
     q i ⬝ᵥ M *ᵥ x = lam M (i + 1) * (q i ⬝ᵥ x) := by

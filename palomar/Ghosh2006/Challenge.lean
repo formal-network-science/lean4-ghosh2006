@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Analytic.Within
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Combinatorics.SimpleGraph.Density
@@ -21,8 +22,9 @@ Mathlib's vocabulary. `L` is the Laplacian matrix of a graph on `n` nodes, with 
 Some claims do not hold as printed. Each is here in the closest correct form, after a theorem that refutes the
 printed one: the inequality of the supergradient "for any symmetric matrix `Y`", the claim that one edge cannot
 increase `λ₂` when `λ₂` is not isolated, the claim that the greedy heuristic always joins two components of a
-graph that is not connected, and the strict interlacing of the eigenvalues in the proof of the bounds (8) and
-(9). The claim that "exactly `r` edges need to be added" holds for the least number of edges, not for any `r`
+graph that is not connected, and, in the proof of the bounds (8) and (9), the strict interlacing of the
+eigenvalues and the claim that the eigenvalues other than `0` are the roots of the secular equation (11). The
+claim that "exactly `r` edges need to be added" holds for the least number of edges, not for any `r`
 edges. -/
 
 -- BEGIN SHARED DEFINITIONS
@@ -177,11 +179,21 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ### Section I: the algebraic connectivity -/
 
-/-- **Equation (1)** (`eq:1`): `L = ∑ₗ aₗ aₗᵀ`. The diagonal entries of `L` are the degrees, and the others are
-`-1` for an edge and `0` otherwise. -/
+/-- **Equation (1)** (`eq:1`): `L = A Aᵀ = ∑ₗ aₗ aₗᵀ`, where the columns of the incidence matrix `A` are the edge
+vectors `aₗ`, for any choice of the two directions of each edge `l`. The diagonal entries of `L` are the degrees,
+and the others are `-1` for an edge and `0` otherwise. -/
 theorem equation1 (G : SimpleGraph V) [DecidableRel G.Adj] :
-    laplacian G = ∑ l ∈ G.edgeFinset, edgeMatrix l ∧ (∀ i, laplacian G i i = G.degree i) ∧
+    (∀ tail head : G.edgeSet → V, (∀ l, s(tail l, head l) = (l : Sym2 V)) →
+      ∀ A : Matrix V G.edgeSet ℝ, (∀ i l, A i l = edgeVector (tail l) (head l) i) →
+        laplacian G = A * Aᵀ) ∧
+      laplacian G = ∑ l ∈ G.edgeFinset, edgeMatrix l ∧ (∀ i, laplacian G i i = G.degree i) ∧
       ∀ i j, i ≠ j → laplacian G i j = if G.Adj i j then -1 else 0 := by
+  sorry
+
+/-- **Section I** (`intro:psd`): `L ⪰ 0` and `L 1 = 0`, so that `0 = λ₁ ≤ λ₂ ≤ … ≤ λ_n`. -/
+theorem laplacian_spectrum [Nonempty V] (G : SimpleGraph V) :
+    (laplacian G).PosSemidef ∧ laplacian G *ᵥ 1 = 0 ∧ lam (laplacian G) 1 = 0 ∧
+      ∀ j k, 1 ≤ j → j ≤ k → k ≤ Fintype.card V → lam (laplacian G) j ≤ lam (laplacian G) k := by
   sorry
 
 /-- **Section I** (`intro:monotone`): `λ₂` is monotone in the edge set. -/
@@ -317,6 +329,13 @@ theorem fiedlerVector_unique {L : Matrix V V ℝ} (hL : L.IsHermitian) (h : Isol
     (hv : IsFiedlerVector L v) (hw : IsFiedlerVector L w) : w = v ∨ w = -v := by
   sorry
 
+open scoped Matrix.Norms.Elementwise in
+/-- **Section III** (`III:analytic`): if `λ₂(L)` is isolated, `λ₂` is an analytic function of the symmetric matrix
+near `L`. -/
+theorem analyticWithinAt_lam_two {L : Matrix V V ℝ} (hL : L.IsHermitian) (h : Isolated L) :
+    AnalyticWithinAt ℝ (fun M : Matrix V V ℝ => lam M 2) {M | M.IsHermitian} L := by
+  sorry
+
 /-- **Section III, equation (7)** (`eq:7`): if `λ₂(L(x))` is isolated, it is an analytic function of the
 weights near `x`, and its partial derivative with respect to `x_l` is `(v_i - v_j)²`, for the edge `l` between
 `i` and `j`. -/
@@ -330,7 +349,7 @@ theorem partial_derivative (G : SimpleGraph V) {C : Finset (Sym2 V)} {x : C → 
 
 /-- **Section III** (`III:greedy`): if `λ₂(L)` is isolated, step 2 of the heuristic adds the edge that gives
 the largest increase of `λ₂` to first order. -/
-theorem isGreedyChoice_iff [Nontrivial V] {G : SimpleGraph V} (h : Isolated (laplacian G))
+theorem isGreedyChoice_iff {G : SimpleGraph V} (h : Isolated (laplacian G))
     (R : Finset (Sym2 V)) (e : Sym2 V) :
     IsGreedyChoice G R e ↔ e ∈ R ∧ ∀ e' ∈ R,
       deriv (fun t : ℝ => lam (laplacian G + t • edgeMatrix e') 2) 0 ≤
@@ -421,6 +440,12 @@ theorem weak_upper_bound (G : SimpleGraph V) {v : V → ℝ} (hv : IsFiedlerVect
     algebraicConnectivity (addEdges G {s(i, j)}) ≤ algebraicConnectivity G + (v i - v j) ^ 2 := by
   sorry
 
+/-- **Section III.B.2** (`III.B.2:increasing`): the bounds (8) and (9) increase with `(v_i - v_j)²`, whose values are
+in `[0, 2]`, so that the choice of the heuristic maximizes both. Here `δ = λ₃ - λ₂` and `c = λ_n - λ₂`. -/
+theorem bounds_strictMono {δ c s t : ℝ} (hδ : 0 < δ) (hc : 0 < c) (hs : 0 ≤ s) (hst : s < t) (ht : t ≤ 2) :
+    s / (6 / δ + 3 / 2) < t / (6 / δ + 3 / 2) ∧ s / (1 + (2 - s) / c) < t / (1 + (2 - t) / c) := by
+  sorry
+
 /-- **Section III.B.2** (`III.B.2:interlacing:fails`): the strict interlacing `λ_i < d_i < λ_{i+1}` can fail for
 the eigenvalues `d_i` of `L + a aᵀ`, also when the eigenvalues of `L` are distinct. -/
 theorem strict_interlacing_fails :
@@ -441,10 +466,21 @@ theorem interlacing {L : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0
           lam (L + edgeMatrix s(i, j)) m < lam L (m + 1) := by
   sorry
 
+/-- **Section III.B.2** (`eq:11:fails`): also when the eigenvalues of `L` are distinct, an eigenvalue of
+`L + a aᵀ` other than `d₁ = 0` need not be a root of the secular equation (11): here `d₂ = λ₂`. -/
+theorem secular_roots_fails :
+    ∃ (G : SimpleGraph (Fin 5)) (q : Fin (Fintype.card (Fin 5)) → Fin 5 → ℝ) (i j : Fin 5),
+      G.Connected ∧ i ≠ j ∧ ¬ G.Adj i j ∧
+      (∀ a, 1 ≤ a → a < 5 → lam (laplacian G) a < lam (laplacian G) (a + 1)) ∧
+      IsEigenbasis (laplacian G) q ∧
+      lam (laplacian G + edgeMatrix s(i, j)) 2 = lam (laplacian G) 2 ∧
+      secularSum (laplacian G) q (edgeVector i j) (lam (laplacian G + edgeMatrix s(i, j)) 2) ≠ 1 := by
+  sorry
+
 /-- **Equation (11)** (`eq:11`): the eigenvalues of `L + a aᵀ` that are not eigenvalues of `L = Q Λ Qᵀ` are the
 roots of the secular equation `∑_{i ≥ 2} u_i² / (d - λ_i) = 1`, where `u = Qᵀa`. If the eigenvalues of `L` are
 distinct and `u₂, …, u_n` are not `0`, these are the eigenvalues `d₂, …, d_n`. -/
-theorem secular_equation [Nontrivial V] {L : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0)
+theorem secular_equation {L : Matrix V V ℝ} (hL : L.PosSemidef) (hL1 : L *ᵥ 1 = 0)
     (h12 : lam L 1 < lam L 2) {q : Fin (Fintype.card V) → V → ℝ} (hq : IsEigenbasis L q) (i j : V)
     (d : ℝ) :
     ((∀ a : Fin (Fintype.card V), d ≠ lam L (a + 1)) →
@@ -468,11 +504,11 @@ theorem linear_embedding [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj]
       ∑ e ∈ G.edgeFinset, stretch v e = algebraicConnectivity G := by
   sorry
 
-/-- **Problem (14)** (`eq:14`): with costs `c ≥ 0` and a budget `κ ≥ 0`, the convex relaxation is obtained as
+/-- **Problem (14)** (`eq:14`): with costs `c` and a budget `κ ≥ 0`, the convex relaxation is obtained as
 before: its optimal value is an upper bound on the optimal value of (14), and it is the optimal value of a
 semidefinite program. -/
 theorem budget_relaxation [Nontrivial V] (G : SimpleGraph V) {C : Finset (Sym2 V)} {c : C → ℝ}
-    (hc : ∀ l, 0 ≤ c l) {κ : ℝ} (hκ : 0 ≤ κ) :
+    {κ : ℝ} (hκ : 0 ≤ κ) :
     ∃ p, IsGreatest ((fun x => lam (weightedLaplacian G C x) 2) '' budgetRelaxed c κ) p ∧
       IsGreatest (sdpFeasible G (budgetRelaxed c κ)) p ∧
       ∀ x ∈ budgetBoolean c κ, lam (weightedLaplacian G C x) 2 ≤ p := by
@@ -489,7 +525,7 @@ theorem budget_partial_derivative (G : SimpleGraph V) {C : Finset (Sym2 V)} {c y
 
 /-- **Section V** (`V:removal`): removing an edge `e` of a graph lowers `λ₂` by at least `(v_i - v_j)²`, and
 this is the decrease to first order if `λ₂` is isolated. -/
-theorem removal [Nontrivial V] (G : SimpleGraph V) {v : V → ℝ}
+theorem removal (G : SimpleGraph V) {v : V → ℝ}
     (hv : IsFiedlerVector (laplacian G) v) {e : Sym2 V} (he : e ∈ G.edgeSet) :
     algebraicConnectivity (G.deleteEdges {e}) ≤ algebraicConnectivity G - stretch v e ∧
       (Isolated (laplacian G) →
