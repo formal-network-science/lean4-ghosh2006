@@ -66,11 +66,9 @@ theorem lam_two_mul_le (hM : M.PosSemidef) (h1 : M *ᵥ 1 = 0) {y : V → ℝ} (
     refine h0 (funext fun i => ?_)
     have : ∑ j, y j = y i := Fintype.sum_eq_single i fun j hj => absurd (Subsingleton.elim j i) hj
     simpa [dotProduct, this] using hy
-  obtain ⟨s, hs, hs'⟩ := exists_unit_smul h0
-  have h := (lam_two_isLeast hM h1).2 ⟨s • y, ⟨hs, by rw [smul_dotProduct, hy, smul_zero]⟩, rfl⟩
-  simp only [quad_smul] at h
-  have h3 := mul_le_mul_of_nonneg_right h (dotProduct_self_nonneg' y)
-  rwa [mul_right_comm, hs', one_mul] at h3
+  obtain ⟨hpos, x, hx, h⟩ := Fiedler1973.exists_mem_W_of_ne_zero h0 hy
+  rw [h, mul_comm]
+  exact mul_le_mul_of_nonneg_left ((lam_two_isLeast hM h1).2 ⟨x, hx, rfl⟩) hpos.le
 
 /-- `λ₂(M)` is the second smallest eigenvalue in the sense of the formalization of Fiedler (1973). -/
 theorem lam_two_eq_secondSmallestEigenvalue [Nontrivial V] (hM : M.IsHermitian) :

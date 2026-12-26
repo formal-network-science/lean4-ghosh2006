@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: Connectivity optimization.
 [[require]]
 name = "NetSciConnectivity"
 git = "https://github.com/formal-network-science/lean4-netsci-connectivity"
-rev = "68a41c683a2f301ae9a631a8d2d0eafb0a26a2a5"
+rev = "4031b742c86ee406420953921dbb6ddbce86c995"
 
 # Fiedler (1973), whose results on the algebraic connectivity this paper cites.
 [[require]]
 name = "Fiedler1973"
 git = "https://github.com/formal-network-science/lean4-fiedler1973"
-rev = "ba4c023817ef9b9a8e6021ead89b577588b3189e"
+rev = "588f3cf5f8d8168eb8dc5108223ac4d3b7721ef2"
 
 [[require]]
 name = "mathlib"
