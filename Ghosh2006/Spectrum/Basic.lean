@@ -171,9 +171,19 @@ theorem expansion_of_orthonormal {q : Fin (Fintype.card V) → V → ℝ}
         rw [← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose, transpose_transpose]
     _ = _ := rfl
 
+/-- The eigenvalues of Mathlib, listed as `λ₁, …, λ_n`. -/
+theorem exists_equiv_eigenvalues (hM : M.IsHermitian) :
+    ∃ e : Fin (Fintype.card V) ≃ V, ∀ i, hM.eigenvalues (e i) = lam M (i + 1) := by
+  refine ⟨Fin.revPerm.trans hM.rank.symm, fun i => ?_⟩
+  rw [lam_eq hM (by omega) (by omega), Matrix.IsHermitian.eigenvalues_eq_eigenvalues₀_rank]
+  congr 1
+  simp only [Equiv.trans_apply, Equiv.apply_symm_apply, Fin.revPerm_apply]
+  ext
+  simp [Fin.val_rev]
+
 /-- A symmetric matrix has an eigenvalue decomposition. -/
 theorem exists_isEigenbasis (hM : M.IsHermitian) : ∃ q, IsEigenbasis M q := by
-  let e : Fin (Fintype.card V) ≃ V := Fin.revPerm.trans hM.rank.symm
+  obtain ⟨e, he⟩ := exists_equiv_eigenvalues hM
   have hdot (a b : V) : (hM.eigenvectorBasis a : V → ℝ) ⬝ᵥ hM.eigenvectorBasis b =
       if a = b then 1 else 0 := by
     change hM.eigenCoord a _ = _
@@ -181,14 +191,18 @@ theorem exists_isEigenbasis (hM : M.IsHermitian) : ∃ q, IsEigenbasis M q := by
     simp
   refine ⟨fun i => hM.eigenvectorBasis (e i), fun i j => ?_, fun i => ?_⟩
   · rw [hdot]; simp
-  · have h : hM.eigenvalues (e i) = lam M (i + 1) := by
-      rw [lam_eq hM (by omega) (by omega), Matrix.IsHermitian.eigenvalues_eq_eigenvalues₀_rank]
-      congr 1
-      simp only [e, Equiv.trans_apply, Equiv.apply_symm_apply, Fin.revPerm_apply]
-      ext
-      simp [Fin.val_rev]
-    rw [← h]
+  · rw [← he]
     exact hM.mulVec_eigenvectorBasis (e i)
+
+/-- The characteristic polynomial: `det (t I - M) = ∏ᵢ (t - λᵢ)`. -/
+theorem det_smul_one_sub (hM : M.IsHermitian) (t : ℝ) :
+    (t • (1 : Matrix V V ℝ) - M).det = ∏ i : Fin (Fintype.card V), (t - lam M (i + 1)) := by
+  obtain ⟨e, he⟩ := exists_equiv_eigenvalues hM
+  have h := congrArg (Polynomial.eval t) hM.charpoly_eq
+  rw [Matrix.eval_charpoly, Polynomial.eval_prod] at h
+  rw [show t • (1 : Matrix V V ℝ) = Matrix.scalar V t by ext i j; simp [Matrix.one_apply, diagonal_apply],
+    h, ← e.prod_comp]
+  exact prod_congr rfl fun i _ => by simp [he]
 
 namespace IsEigenbasis
 

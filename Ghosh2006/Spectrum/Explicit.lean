@@ -1,6 +1,6 @@
 module
 
-public import Ghosh2006.Introduction.Laplacian
+public import Ghosh2006.Introduction.Connectivity
 
 /-! # Explicit eigenvalue decompositions
 
