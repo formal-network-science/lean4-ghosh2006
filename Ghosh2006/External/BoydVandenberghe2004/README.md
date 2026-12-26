@@ -5,6 +5,6 @@ S. Boyd, L. Vandenberghe, *Convex Optimization*, Cambridge University Press, 200
 
 | Lean | Source | Statement | Argument |
 | --- | --- | --- | --- |
-| `External.BoydVandenberghe2004.concaveOn_of_isGLB` | Section 3.2.3, p. 81 | the pointwise infimum of a set of concave functions is concave | the source's: its hypograph is the intersection of the hypographs |
+| [`External.BoydVandenberghe2004.concaveOn_of_isGLB`](PointwiseInfimum.lean#L20) | Section 3.2.3, p. 81 | the pointwise infimum of a set of concave functions is concave | the source's: its hypograph is the intersection of the hypographs |
 
 The paper uses the statement only: `λ₂(L(x))` is the infimum of the linear functions `x ↦ yᵀL(x)y`.
