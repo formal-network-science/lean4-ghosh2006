@@ -1,0 +1,448 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Ghosh and Boyd 2006: growing well-connected graphs"
+  description: >-
+    A Lean 4 formalization of the mathematical claims of A. Ghosh and S. Boyd, "Growing Well-connected Graphs"
+    (45th IEEE Conference on Decision and Control, 6605-6611, 2006).
+
+
+    The problem is to add k edges, from a set of candidates, to a graph so that its algebraic connectivity, the
+    second smallest eigenvalue λ₂ of the Laplacian matrix, is as large as possible. Proved: the convex
+    relaxation of the problem and its semidefinite program, which give an upper bound on the optimal value; the
+    derivative (v_i - v_j)² of λ₂ with respect to the weight of an edge, for a unit eigenvector v of λ₂, which is
+    the reason for the greedy heuristic of the paper; what the heuristic does on graphs that are not connected
+    and when λ₂ is a multiple eigenvalue; and the lower and upper bounds of the paper on λ₂ after one more edge.
+
+
+    Some claims do not hold as printed, among them that one more edge never increases λ₂ when λ₂ is a multiple
+    eigenvalue, that the heuristic always joins two components, and that the eigenvalues after one more edge
+    strictly interlace the old ones. Each is refuted by an explicit graph and proved in the closest correct form.
+
+
+    The results of other works on which the claims rest are proved too. The numerical examples of the paper are
+    not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "math.OC", "math.SP", "cs.SI"]
+  msc2020: ["05C50", "15A18", "05C40", "90C22", "90C27"]
+
+sources:
+  - title: "Growing Well-connected Graphs"
+    authors:
+      - "Arpita Ghosh"
+      - "Stephen Boyd"
+    id: "doi:10.1109/cdc.2006.377282"
+    type: "article"
+    location: "Proceedings of the 45th IEEE Conference on Decision and Control, 6605-6611 (2006)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The paper states its claims in its text and in displays, without numbered theorems. Where it gives an
+      argument, the proof follows it, except for steps that fail. Five claims are proved in a corrected form.
+  - title: "Algebraic connectivity of graphs"
+    authors:
+      - "Miroslav Fiedler"
+    id: "doi:10.21136/CMJ.1973.101168"
+    type: "article"
+    location: "Czechoslovak Mathematical Journal 23 (2), 298-305 (1973)"
+    relationship: "adapts"
+    note: >-
+      The monotonicity of the algebraic connectivity (Corollary 3.2) and its sign for connected graphs, from
+      lean4-fiedler1973, by the source's arguments.
+  - title: "Rank-one modification of the symmetric eigenproblem"
+    authors:
+      - "James R. Bunch"
+      - "Christopher P. Nielsen"
+      - "Danny C. Sorensen"
+    id: "doi:10.1007/BF01396012"
+    type: "article"
+    location: "Numerische Mathematik 31, 31-48 (1978)"
+    relationship: "adapts"
+    note: >-
+      The interlacing of the eigenvalues (Theorem 1), by the formalization's argument, from Courant's theorem; the
+      source refers to other works for the proof.
+  - title: "Some modified matrix eigenvalue problems"
+    authors:
+      - "Gene H. Golub"
+    id: "doi:10.1137/1015032"
+    type: "article"
+    location: "SIAM Review 15 (2), 318-334 (1973)"
+    relationship: "adapts"
+    note: "The secular equation (Section 5), by the source's argument."
+  - title: "On graphs with algebraic connectivity equal to minimum edge density"
+    authors:
+      - "Shaun M. Fallat"
+      - "Steve Kirkland"
+      - "Sukanta Pati"
+    id: "doi:10.1016/S0024-3795(02)00538-4"
+    type: "article"
+    location: "Linear Algebra and its Applications 373, 31-50 (2003)"
+    relationship: "adapts"
+    note: >-
+      The bound on the algebraic connectivity by the edge density of a cut, by the argument of B. Mohar, "Laplace
+      eigenvalues of graphs: a survey" (Discrete Mathematics 109, 1992), Proposition 2.1. Only the abstract of the
+      source was read.
+  - title: "The fastest mixing Markov process on a graph and a connection to a maximum variance unfolding problem"
+    authors:
+      - "Jun Sun"
+      - "Stephen Boyd"
+      - "Lin Xiao"
+      - "Persi Diaconis"
+    id: "doi:10.1137/S0036144504443821"
+    type: "article"
+    location: "SIAM Review 48 (4), 681-699 (2006)"
+    relationship: "adapts"
+    note: "The bound on the distance to the uniform distribution (Section 1.1, without a proof), by the formalization's argument."
+  - title: "Matrix Analysis"
+    authors:
+      - "Roger A. Horn"
+      - "Charles R. Johnson"
+    id: "doi:10.1017/CBO9780511810817"
+    type: "book"
+    location: "Cambridge University Press (1985), Section 4.2"
+    relationship: "adapts"
+    note: >-
+      The second smallest eigenvalue as a minimum, in the form that the paper gives, from Courant's theorem in
+      lean4-fiedler1973. The book was not available.
+  - title: "Convex Optimization"
+    authors:
+      - "Stephen Boyd"
+      - "Lieven Vandenberghe"
+    id: "doi:10.1017/CBO9780511804441"
+    type: "book"
+    location: "Cambridge University Press (2004), Section 3.2.3"
+    relationship: "adapts"
+    note: "The pointwise infimum of concave functions is concave, by the source's argument."
+  - title: "Optimization by Vector Space Methods"
+    authors:
+      - "David G. Luenberger"
+    type: "book"
+    location: "Wiley (1969), Section 8.3, Proposition 1"
+    relationship: "adapts"
+    note: "The optimal value of a convex program is a convex function of the bounds of its constraints, by the source's argument."
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-fiedler1973"
+    relationship: "builds-on"
+    note: "Courant's theorem, and Fiedler's results on the algebraic connectivity."
+  - id: "https://github.com/MerLeanProver/ACMaxConjecture"
+    relationship: "independent"
+    note: >-
+      Lean, for arXiv:2608.07360, on the largest algebraic connectivity among the graphs with 2(n - 2) edges. It
+      does not treat the problem, the relaxation or the heuristic of this paper.
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is stated and proved: the algebraic connectivity (Section I), the problem
+    and its Boolean form (Section I.A), the convex relaxation and the semidefinite program (Section II), the
+    greedy heuristic, its derivative, the case of a multiple eigenvalue, graphs that are not connected, the bounds
+    (8), (9) and (10) and the secular equation (11), the partition and the linear embedding (Section III), and costs
+    and the removal of edges (Section V). The claims that do not hold as printed are proved in the closest correct
+    form, and theorems refute them as printed (fidelity.divergences). The results of other works on which the
+    claims rest are proved, with no assumption. Some auxiliary claims, among them equation (12) and the claim on
+    the partition, are in the library, not in the Challenge. Not formalized, since they are no mathematical claims
+    with a precise statement: the examples of Section IV, the remarks on numerical methods of Section III.A, and the
+    related work.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358, in the VS Code extension"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3
+        (https://github.com/vltanh/formalize-math-paper): a main session that wrote the inventory, the
+        statements, the proofs and the documents, and sub-agents, at most two at a time, that read the sources,
+        reviewed the statements, the proofs and the documents independently, and searched the literature.
+      cost:
+        wall_time: "1.08 h elapsed; 0.5 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill. Its rules
+        and the conventions of the collection settled the other choices.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code, with Claude Opus 5.6, wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs, the findings and the literature.
+    No person has reviewed the proofs. See docs/Ghosh2006/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Corrected claims. The inequality of the supergradient is claimed for any symmetric matrix Y; it is proved for
+    Y with Y 1 = 0 and a nonnegative right-hand side, which covers the uses in the paper, and for every Y with the
+    minimum of Section II in the place of λ₂ (E1). One more edge cannot increase λ₂ when λ₂ = λ₃; the paper
+    claims it whenever λ₂ is not isolated, which includes λ₁ = λ₂ (E2). On a graph that is not connected, the
+    edge that the heuristic chooses joins two components if all the candidate edges together connect the graph;
+    the paper has no such condition (E4). The interlacing of the eigenvalues after one more edge is strict, and the
+    new eigenvalues are the roots of the secular equation (11), if no entry u₂, …, u_n of the vector of (11) is 0;
+    the paper leaves this condition out (E5, E6). A theorem of the Challenge refutes each claim as printed.
+
+
+    Readings. "Exactly r edges need to be added" is the least number of edges, and the number that the heuristic
+    needs; a theorem shows that not any r edges are enough (E3). A Fiedler vector is a unit eigenvector for λ₂ that is
+    orthogonal to the vector of all ones, which matters only when λ₂ = 0. The heuristic can take any candidate with
+    the largest (v_i - v_j)², for any Fiedler vector v. The mixing rate is the largest exponential rate for the total
+    variation distance, with one constant for all initial distributions. The list is in
+    docs/Ghosh2006/REPORT.md, Section 6.
+
+
+    Proofs. The proofs of the bounds (8) and (9) follow the paper except where it uses the strict interlacing: the
+    case d₂ = λ₃, in which the secular equation has no root between λ₂ and λ₃, and the case u₂ = 0 have arguments of
+    their own (E7). The proof that the chosen edge joins two components takes the pair of nodes among the
+    candidates (E4). For the claims without an argument in the paper, the arguments are the formalization's
+    (docs/Ghosh2006/REPORT.md, Section 7).
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: the statements of the library and of the Challenge, against the paper"
+    - "Claude Opus 5.6 sub-agent: the proofs, against the arguments of the paper and the cited sources"
+    - "Claude Opus 5.6 sub-agent: the report and the README, with the findings and the account of the literature, against the paper, the sources and the Lean code"
+  notes: >-
+    Independent agents checked the statements against the paper, compared the proofs with the paper's arguments
+    and with the cited sources, and checked the findings of the report. No person has reviewed the work.
+
+alignment:
+  namespace: "Ghosh2006Challenge"
+  statements:
+    - source: "Section I, equation (1), p. 6605"
+      lean: "Ghosh2006Challenge.equation1"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the Laplacian matrix L is A Aᵀ, the sum of a aᵀ over the edges, with its entries"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.laplacian_spectrum"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "L is positive semidefinite with L 1 = 0, so 0 = λ₁ ≤ λ₂ ≤ … ≤ λ_n"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.algebraicConnectivity_mono"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂ is monotone in the edge set"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.algebraicConnectivity_pos_iff"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂ > 0 exactly for connected graphs"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.eigenMultiplicity_zero"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the multiplicity of the eigenvalue 0 is the number of components"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.algebraicConnectivity_le_cut"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂ is at most n |E_c| / (|X| |Xᶜ|) for every cut"
+    - source: "Section I, p. 6605"
+      lean: "Ghosh2006Challenge.mixing_rate"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂ is the mixing rate of the continuous-time Markov chain with unit rates"
+    - source: "Section I.A, problem (2), pp. 6605-6606"
+      lean: "Ghosh2006Challenge.exists_optimal_card_eq"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "with |E| ≤ k in the place of |E| = k, some optimal solution has k edges"
+    - source: "Section I.A, problem (3) and equation (4), p. 6606"
+      lean: "Ghosh2006Challenge.boolean_form"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "problems (2) and (3) are the same"
+    - source: "Section II, p. 6606"
+      lean: "Ghosh2006Challenge.lam_two_weightedLaplacian_isLeast"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂(L(x)) is the minimum of the quadratic form over the unit vectors orthogonal to 1"
+    - source: "Section II, p. 6606"
+      lean: "Ghosh2006Challenge.concaveOn_lam_two"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "λ₂(L(x)) is concave in x ≥ 0"
+    - source: "Section II, problem (5), p. 6606"
+      lean: "Ghosh2006Challenge.relaxation"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the relaxation has a solution, and its value is an upper bound for (3)"
+    - source: "Section II, problem (6), p. 6606"
+      lean: "Ghosh2006Challenge.semidefinite_program"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the semidefinite program has the optimal value of (5)"
+    - source: "Section II, p. 6606"
+      lean: "Ghosh2006Challenge.boolean_solution"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "a Boolean solution of (5) solves (3)"
+    - source: "Section II, p. 6606"
+      lean: "Ghosh2006Challenge.exists_no_boolean_solution"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "in general the solutions of (5) are not Boolean"
+    - source: "Section II, p. 6607"
+      lean: "Ghosh2006Challenge.concaveOn_relaxedValue"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the optimal value of (5) is concave in k"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.supergradient_fails"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the inequality of the supergradient fails for some symmetric matrix Y (E1)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.supergradient"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "v vᵀ is a supergradient of λ₂ for symmetric Y with Y 1 = 0 and a nonnegative right-hand side (E1)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.supergradient_min"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "with the minimum of Section II in the place of λ₂, the inequality holds for every Y (E1)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.fiedlerVector_unique"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "if λ₂ is isolated, the Fiedler vector is unique up to its sign"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.analyticWithinAt_lam_two"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "an isolated λ₂ is an analytic function of the symmetric matrix"
+    - source: "Section III, equation (7), p. 6607"
+      lean: "Ghosh2006Challenge.partial_derivative"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the partial derivative of λ₂(L(x)) is (v_i - v_j)²"
+    - source: "Section III, the heuristic, p. 6607"
+      lean: "Ghosh2006Challenge.isGreedyChoice_iff"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the heuristic adds the edge with the largest increase to first order"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.not_isolated_fails"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "one edge can increase λ₂ when λ₂ is not isolated (E2)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.algebraicConnectivity_addEdges_singleton"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "one edge cannot increase λ₂ when λ₂ = λ₃ (E2)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.least_edges_to_increase"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the multiplicity r of λ₂ is the least number of edges that increase it (E3)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.greedy_multiplicity"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the heuristic increases λ₂ with its edge number r (E3)"
+    - source: "Section III, p. 6607"
+      lean: "Ghosh2006Challenge.multiplicity_edges_not_enough"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "not every choice of r edges increases λ₂ (E3)"
+    - source: "Section III.B.1, pp. 6607-6608"
+      lean: "Ghosh2006Challenge.greedy_connects_fails"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the heuristic can choose an edge inside a component (E4)"
+    - source: "Section III.B.1, pp. 6607-6608"
+      lean: "Ghosh2006Challenge.greedy_connects"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "the chosen edge joins two components if all the candidates together connect the graph (E4)"
+    - source: "Section III.B.1, pp. 6607-6608"
+      lean: "Ghosh2006Challenge.greedy_components"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "under the same condition, λ₂ changes from 0 with the edge number r - 1, for r components (E4)"
+    - source: "Section III, the heuristic, p. 6607"
+      lean: "Ghosh2006Challenge.exists_greedyRun"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the heuristic can add any number k ≤ m_c of edges"
+    - source: "Section III.B.2, equation (8), p. 6608"
+      lean: "Ghosh2006Challenge.lower_bound"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the lower bound on λ₂ after one more edge"
+    - source: "Section III.B.2, equation (9), p. 6608"
+      lean: "Ghosh2006Challenge.upper_bound"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the upper bound on λ₂ after one more edge"
+    - source: "Section III.B.2, equation (10), p. 6608"
+      lean: "Ghosh2006Challenge.weak_upper_bound"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the upper bound λ₂ + (v_i - v_j)²"
+    - source: "Section III.B.2, p. 6608"
+      lean: "Ghosh2006Challenge.bounds_strictMono"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the bounds (8) and (9) increase with (v_i - v_j)²"
+    - source: "Section III.B.2, p. 6608"
+      lean: "Ghosh2006Challenge.greedy_maximizes_bounds"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the edge that the heuristic chooses maximizes both bounds"
+    - source: "Section III.B.2, p. 6608"
+      lean: "Ghosh2006Challenge.strict_interlacing_fails"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the strict interlacing can fail (E5)"
+    - source: "Section III.B.2, p. 6608"
+      lean: "Ghosh2006Challenge.interlacing"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "the interlacing, strict if u₂, …, u_n are not 0 (E5)"
+    - source: "Section III.B.2, equation (11), p. 6608"
+      lean: "Ghosh2006Challenge.secular_roots_fails"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "an eigenvalue of L + a aᵀ need not be a root of (11) (E6)"
+    - source: "Section III.B.2, equation (11), p. 6608"
+      lean: "Ghosh2006Challenge.secular_equation"
+      module: "Ghosh2006.Challenge"
+      status: "proved, corrected"
+      note: "the eigenvalues of L + a aᵀ that are not eigenvalues of L are the roots of (11) (E6)"
+    - source: "Section III.D, problem (13), p. 6609"
+      lean: "Ghosh2006Challenge.linear_embedding"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the best linear embedding has the value λ₂, attained at the Fiedler vectors"
+    - source: "Section V, problem (14), p. 6610"
+      lean: "Ghosh2006Challenge.budget_relaxation"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the convex relaxation with costs and a budget"
+    - source: "Section V, p. 6610"
+      lean: "Ghosh2006Challenge.budget_partial_derivative"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "the partial derivative in the variables y_l = c_l x_l is (v_i - v_j)² / c_l"
+    - source: "Section V, p. 6610"
+      lean: "Ghosh2006Challenge.removal"
+      module: "Ghosh2006.Challenge"
+      status: "proved"
+      note: "removing an edge lowers λ₂ by at least (v_i - v_j)², which is the decrease to first order"
+
+acknowledgements: >-
+  Mathlib (graphs, Laplacian matrices, the spectral theorem, convex functions, analytic functions). lean4-fiedler1973, for
+  Courant's theorem and the results of Fiedler. The libraries of the collection, NetworkScience and
+  NetSciConnectivity.
